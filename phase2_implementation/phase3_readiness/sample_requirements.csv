@@ -1,0 +1,13 @@
+target_events,assumed_prevalence,assumed_observed_fraction,children_to_recruit,interpretation
+120,0.1,1.0,1200,Expected event yield only; not a power calculation
+120,0.1,0.8,1500,Expected event yield only; not a power calculation
+120,0.144,1.0,834,Expected event yield only; not a power calculation
+120,0.144,0.8,1042,Expected event yield only; not a power calculation
+150,0.1,1.0,1500,Expected event yield only; not a power calculation
+150,0.1,0.8,1875,Expected event yield only; not a power calculation
+150,0.144,1.0,1042,Expected event yield only; not a power calculation
+150,0.144,0.8,1303,Expected event yield only; not a power calculation
+300,0.1,1.0,3000,Expected event yield only; not a power calculation
+300,0.1,0.8,3750,Expected event yield only; not a power calculation
+300,0.144,1.0,2084,Expected event yield only; not a power calculation
+300,0.144,0.8,2605,Expected event yield only; not a power calculation

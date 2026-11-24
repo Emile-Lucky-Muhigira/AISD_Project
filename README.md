@@ -210,6 +210,10 @@ The notebook trains the selected model and displays its evidence. The comprehens
 
 ### Limits and next validation
 
+Run `python -m src.validation_readiness` to verify the compact specifications, district separation and chronological constraints against the local source tables. Aggregate evidence is saved in `phase2_implementation/phase3_readiness/readiness_audit.json` and `sample_requirements.csv`. The sample scenarios describe expected event yield under stated prevalence and follow-up assumptions; they are not formal power calculations.
+
+An expanding-window fit can pool both labelled transitions (2,702 rows and 333 dropout events), but then needs Wave 4 or independent external outcomes for evaluation. The two transitions can contain repeated children and households, so these rows are not 2,702 independent children. The current 731-child primary cohort must not be reused to claim independent performance for that expanded fit. Reserving districts after earlier exploration also cannot create an untouched holdout. These requirements remain pending additional data; the existing selected-model results retain their retrospective scope.
+
 All three waves are already used: Wave 1 predictors → Wave 2 outcomes for training, and Wave 2 predictors → Wave 3 outcomes for temporal evaluation. Adding labelled Wave 2→3 rows to training does not create an independent Wave 3 temporal test. Independent later or external outcomes are needed for expanding-window confirmation.
 
 Reserved districts and temporal data were previously explored. Final compact-model choice uses temporal comparisons, so scores may be optimistic. There are only 76 primary temporal events. The 14-input model has 10.4 development events per input (intercept excluded); this is a descriptive complexity check, not a guarantee of stable estimation.
