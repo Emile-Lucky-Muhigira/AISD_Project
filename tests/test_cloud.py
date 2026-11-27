@@ -56,3 +56,15 @@ class CloudTests(unittest.TestCase):
             self.assertEqual(demo.status_code,200)
             self.assertFalse(demo.get_json()['report']['scoring_allowed'])
             self.assertEqual(client.get('/api/uwezo-demo').status_code,401)
+
+            import io,zipfile
+            output=io.BytesIO()
+            with zipfile.ZipFile(output,'w') as zipped:zipped.writestr('children.csv','student_age,gender\n10,female\n')
+            zipped=output.getvalue()
+            self.assertEqual(client.post('/api/archive',data=zipped,content_type='application/zip').status_code,401)
+            listing=client.post('/api/archive',headers=headers,data=zipped,content_type='application/zip')
+            self.assertEqual(listing.status_code,200)
+            self.assertEqual(listing.get_json()['files'][0]['name'],'children.csv')
+            selected=client.post('/api/archive?member=children.csv',headers=headers,data=zipped,content_type='application/zip')
+            self.assertEqual(selected.status_code,200)
+            self.assertIn('student_age,gender',selected.get_json()['csv'])

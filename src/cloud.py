@@ -96,6 +96,11 @@ def create_app(dashboard=None):
         q=request.args
         return csv_response(export_review_csv(dashboard.cohort(q.get('cohort','')), q.get('priority','all'), q.get('status','all'), q.get('search','')), 'ElimuSentry_Review_List.csv')
 
+    @app.post('/api/archive')
+    def archive_intake():
+        from .archive_intake import inspect_archive
+        return jsonify(inspect_archive(request.get_data(),request.args.get('member')))
+
     @app.post('/api/<action>')
     def mutate(action):
         data=request.get_json()

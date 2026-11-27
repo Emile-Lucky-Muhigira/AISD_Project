@@ -251,6 +251,10 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers.get('Content-Length','0'))
             if not 0 < length <= 8_000_000:
                 return self.send(dict(error='Request must be smaller than 8 MB.'),413)
+            if urlsplit(self.path).path=='/api/archive':
+                from .archive_intake import inspect_archive
+                member=parse_qs(urlsplit(self.path).query).get('member',[None])[0]
+                return self.send(inspect_archive(self.rfile.read(length),member))
             data=json.loads(self.rfile.read(length))
             app=self.server.dashboard
             if self.path=='/api/compatibility':

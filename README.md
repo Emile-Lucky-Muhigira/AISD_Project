@@ -265,3 +265,9 @@ The upload page supports dragging one CSV into the drop area, pasting CSV text, 
 On Upload & check, select **Use Uwezo compatibility demo directly**. It loads the locally prepared 60-record, pseudonymized Uwezo sample without a file picker, download or manual currency selection. The screen shows age/sex mappings and missing substantive fields, explicitly withholding predictions and saving no cohort. Both mapped and direct scoring paths reject demographics-only inputs; previously saved demographics-only assessments return a withheld state rather than a priority list. Ghana model fitting and result files remain unchanged.
 
 Prepare this private deployment asset with `python -m src.uwezo_demo --input PATH_TO_UWEZO_ZIP`. The resulting CSV and profile stay under ignored `data/processed/uwezo_demo/`; the Azure ZIP and Docker image include them for the authenticated demonstration. Source survey files, original IDs and raw outcomes are excluded. This real-data compatibility demonstration is distinct from the fictional synthetic scoring example.
+
+### ZIP dataset upload
+
+Choose or drop a ZIP smaller than 7 MB. The app lists CSV members and asks which table to inspect; it does not merge tables or convert Excel, Stata, SPSS or PDF files. Selected CSVs must remain below 7 MB uncompressed and pass the existing 10,000-row/schema checks. UTF-8 (including BOM), BOM-marked UTF-16 and Windows-1252 CSV text are decoded before validation.
+
+Archive contents are read in memory without filesystem extraction. Limits include 200 archive entries, 100 MB total expanded size and a 200:1 selected-member compression ratio. Unsafe paths, duplicate names, symbolic links, encrypted files and malformed archives are rejected. Normal authentication, review-token and model-compatibility checks remain in place. ZIP support changes file intake only, not the model or validation claims.

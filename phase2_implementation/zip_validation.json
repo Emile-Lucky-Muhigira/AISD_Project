@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-27",
+  "tests_passed": 132,
+  "javascript_syntax": "passed",
+  "dependency_check": "passed",
+  "browser": "Uploaded a ZIP with child and household CSVs, selected children.csv, and reached mapping and quality preview for 60 synthetic rows.",
+  "archive_security": "Malformed ZIPs, unsafe paths, duplicate names, links, size limits, member selection and encoding tested.",
+  "deployment": "Local verification; Azure replacement pending."
+}
