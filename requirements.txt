@@ -132,3 +132,6 @@ slicer==0.0.8
 numba==0.68.0
 llvmlite==0.50.0
 tqdm==4.70.1
+
+# Hosted dashboard and structured file-import readers
+-r requirements-cloud.txt

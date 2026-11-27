@@ -271,3 +271,9 @@ Prepare this private deployment asset with `python -m src.uwezo_demo --input PAT
 Choose or drop a ZIP smaller than 7 MB. The app lists CSV members and asks which table to inspect; it does not merge tables or convert Excel, Stata, SPSS or PDF files. Selected CSVs must remain below 7 MB uncompressed and pass the existing 10,000-row/schema checks. UTF-8 (including BOM), BOM-marked UTF-16 and Windows-1252 CSV text are decoded before validation.
 
 Archive contents are read in memory without filesystem extraction. Limits include 200 archive entries, 100 MB total expanded size and a 200:1 selected-member compression ratio. Unsafe paths, duplicate names, symbolic links, encrypted files and malformed archives are rejected. Normal authentication, review-token and model-compatibility checks remain in place. ZIP support changes file intake only, not the model or validation claims.
+
+### Additional dataset formats
+
+The uploader accepts CSV, XLSX, XLS, SAV, DTA, PDF and DOCX directly, and supported files inside a ZIP. Choose a sheet/table, review the extracted sample, then confirm mappings and units. Excel uses first-row headers; formulas are not recalculated. SPSS/Stata retain numeric value codes for explicit mapping. PDF supports detected text tables only (no OCR); Word supports structured tables only. Narrative text, scanned pages, questionnaires and summary tables do not become individual child records automatically.
+
+Limits remain 7 MB per file/selected archive member and 10,000 records. Document tables allow up to 300 columns; Excel/Word allow up to 50 sheets/tables, and PDF up to 20 pages/50 detected tables. Office ZIP expansion is bounded to 100 MB and 2,000 entries. SPSS parsing uses a private temporary file removed after reading. Other supported document readers use in-memory input. Compatibility and model-input safeguards still apply; accepting a format is not validation of its data for the Ghana model.

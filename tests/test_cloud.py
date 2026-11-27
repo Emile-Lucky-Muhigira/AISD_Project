@@ -68,3 +68,13 @@ class CloudTests(unittest.TestCase):
             selected=client.post('/api/archive?member=children.csv',headers=headers,data=zipped,content_type='application/zip')
             self.assertEqual(selected.status_code,200)
             self.assertIn('student_age,gender',selected.get_json()['csv'])
+
+            from tests.test_document_intake import DocumentIntakeTests
+            workbook=DocumentIntakeTests().workbook()
+            self.assertEqual(client.post('/api/document?filename=children.xlsx',data=workbook).status_code,401)
+            listed=client.post('/api/document?filename=children.xlsx',data=workbook,headers=headers)
+            self.assertEqual(listed.status_code,200)
+            self.assertEqual(listed.get_json()['tables'][0]['label'],'Children')
+            converted=client.post('/api/document?filename=children.xlsx&table=0',data=workbook,headers=headers)
+            self.assertEqual(converted.status_code,200)
+            self.assertEqual(converted.get_json()['sample'][1][0],'0001')

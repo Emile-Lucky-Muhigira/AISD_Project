@@ -32,7 +32,7 @@ class ArchiveIntakeTests(unittest.TestCase):
 
     def test_invalid_and_oversized_archives(self):
         with self.assertRaises(ValueError):inspect_archive(b'not a zip')
-        with self.assertRaises(ValueError):inspect_archive(make_zip([('file.xlsx','data')]))
+        with self.assertRaises(ValueError):inspect_archive(make_zip([('file.exe','data')]))
         with self.assertRaises(ValueError):inspect_archive(b'0'*7_000_001)
         with self.assertRaisesRegex(ValueError,'200 entries'):inspect_archive(make_zip([(str(i)+'.txt','x') for i in range(201)]))
         data=make_zip([('huge.csv','x'*7_000_001)])

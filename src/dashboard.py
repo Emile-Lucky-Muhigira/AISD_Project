@@ -254,7 +254,12 @@ class Handler(BaseHTTPRequestHandler):
             if urlsplit(self.path).path=='/api/archive':
                 from .archive_intake import inspect_archive
                 member=parse_qs(urlsplit(self.path).query).get('member',[None])[0]
-                return self.send(inspect_archive(self.rfile.read(length),member))
+                table=parse_qs(urlsplit(self.path).query).get('table',[None])[0]
+                return self.send(inspect_archive(self.rfile.read(length),member,table))
+            if urlsplit(self.path).path=='/api/document':
+                from .document_intake import inspect_document
+                query=parse_qs(urlsplit(self.path).query)
+                return self.send(inspect_document(self.rfile.read(length),query.get('filename',[''])[0],query.get('table',[None])[0]))
             data=json.loads(self.rfile.read(length))
             app=self.server.dashboard
             if self.path=='/api/compatibility':

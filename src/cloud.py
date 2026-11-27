@@ -99,7 +99,12 @@ def create_app(dashboard=None):
     @app.post('/api/archive')
     def archive_intake():
         from .archive_intake import inspect_archive
-        return jsonify(inspect_archive(request.get_data(),request.args.get('member')))
+        return jsonify(inspect_archive(request.get_data(),request.args.get('member'),request.args.get('table')))
+
+    @app.post('/api/document')
+    def document_intake():
+        from .document_intake import inspect_document
+        return jsonify(inspect_document(request.get_data(),request.args.get('filename',''),request.args.get('table')))
 
     @app.post('/api/<action>')
     def mutate(action):

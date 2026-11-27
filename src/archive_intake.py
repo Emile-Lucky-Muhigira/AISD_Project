@@ -1,4 +1,4 @@
-"""Bounded ZIP reading for CSV selection; no files are extracted to disk."""
+"""Bounded ZIP reading for table-file selection; no files are extracted to disk."""
 import io
 import stat
 import zipfile
@@ -8,7 +8,7 @@ MAX_UPLOAD=7_000_000
 MAX_EXPANDED=100_000_000
 MAX_MEMBERS=200
 
-def inspect_archive(content, member=None):
+def inspect_archive(content, member=None, table=None):
     if not isinstance(content,bytes) or not 0<len(content)<=MAX_UPLOAD:
         raise ValueError('Choose a ZIP smaller than 7 MB.')
     try:
@@ -26,18 +26,21 @@ def inspect_archive(content, member=None):
                 names.add(name)
                 if stat.S_ISLNK(entry.external_attr>>16):raise ValueError('ZIP symbolic links are not supported.')
                 if entry.flag_bits&1:raise ValueError('Password-protected ZIP files are not supported.')
-                if entry.is_dir() or not name.lower().endswith('.csv') or '__MACOSX' in path.parts:continue
+                if entry.is_dir() or PurePosixPath(name).suffix.lower() not in {'.csv','.xlsx','.xls','.sav','.dta','.pdf','.docx'} or '__MACOSX' in path.parts:continue
                 allowed=0<entry.file_size<=MAX_UPLOAD and entry.file_size<=max(entry.compress_size,1)*200
                 candidates.append(dict(name=name,bytes=entry.file_size,available=allowed,
-                    reason='' if allowed else 'Empty, larger than 7 MB uncompressed, or excessive compression. Prepare a smaller CSV.'))
-            if not candidates:raise ValueError('No CSV files found. This uploader does not convert Excel, SPSS or Stata files inside ZIPs.')
-            if member is None:return dict(files=candidates,note='Choose one CSV. Child, household and school tables are not merged automatically.')
+                    reason='' if allowed else 'Empty, larger than 7 MB uncompressed, or excessive compression. Prepare a smaller file.'))
+            if not candidates:raise ValueError('No supported table files found. Supported: CSV, XLSX, XLS, SAV, DTA, PDF and DOCX.')
+            if member is None:return dict(files=candidates,note='Choose one data file. Child, household and school tables are not merged automatically.')
             selected=next((e for e in candidates if e['name']==member),None)
-            if not selected:raise ValueError('The selected CSV is not present in this ZIP.')
+            if not selected:raise ValueError('The selected file is not present in this ZIP.')
             if not selected['available']:raise ValueError(selected['reason'])
             with archive.open(member) as stream:
                 raw=stream.read(MAX_UPLOAD+1)
-            if len(raw)>MAX_UPLOAD:raise ValueError('The selected CSV is larger than 7 MB.')
+            if len(raw)>MAX_UPLOAD:raise ValueError('The selected file is larger than 7 MB.')
+            if PurePosixPath(member).suffix.lower()!='.csv':
+                from .document_intake import inspect_document
+                return inspect_document(raw,member,table)
             if raw.startswith((b'\xff\xfe',b'\xfe\xff')):
                 encoding='utf-16'
             else:
