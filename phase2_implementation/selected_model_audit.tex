@@ -1,0 +1,87 @@
+\section{\textbf{Selected-Model Validation Audit}}
+
+\subsection{\textbf{Matched development-fit comparisons}}
+
+The audit retains the fitted selected model and the 20\% policy. Additional age/sex, background-only and regional-context specifications use the same 1,049 development records, five district-grouped folds and development-only sigmoid calibration. They are descriptive comparisons, not a further model-selection search. The background-only ablation excludes attended hours, missed hours and teacher absence, while retaining age relative to grade and the other substantive inputs. Therefore it tests those three attendance/context fields, not every possible definition of dynamic information.
+
+\begin{table}[!t]\centering\footnotesize\caption{Matched primary comparisons: 731 children, 146 alerts}\label{tab:matchedaudit}
+
+\begin{tabular}{lrrrr}\toprule Specification & TP & AP & Recall & F1\\\midrule
+
+Selected compact & 30.0 & 0.214 & 0.395 & 0.270 \\
+
+Age/sex & 12.0 & 0.085 & 0.158 & 0.108 \\
+
+Background-only & 30.0 & 0.202 & 0.395 & 0.270 \\
+
+Regional context & 29.0 & 0.186 & 0.382 & 0.261 \\
+
+Random expectation & 15.2 & -- & 0.200 & 0.137 \\
+
+\bottomrule\end{tabular}\tabnote{Values are proportions except TP. Random TP is an analytical expectation. These comparisons are retrospective; no independent superiority claim follows.}\end{table}
+
+The background-only ablation and selected model catch the same 30 primary dropouts and 37 secondary dropouts at the fixed budget. This does not establish equivalence or a confirmed incremental benefit from attendance. Other ranking and probability metrics are retained in the comparator CSV.
+
+\subsection{\textbf{Subgroup errors under the global policy}}
+
+Each subgroup inherits the original cohort-wide allocation; the audit never grants a separate 20\% budget within a group. Aggregate slices cover sex, urban/rural residence, region, parent co-residence, electricity and predictor completeness. District-bootstrap intervals condition on fixed predictions and allocation. Groups with fewer than 50 children, 10 events, 10 non-events or five districts are flagged; their bootstrap intervals are suppressed.
+
+\begin{table}[!t]\centering\footnotesize\caption{Selected-model primary sex and residence slices}
+
+\begin{tabular}{lrrrrrr}\toprule Group & $N$ & Events & TP & FP & FN & Recall\\\midrule
+
+Female & 318 & 40 & 19 & 58 & 21 & 0.475 \\
+
+Male & 413 & 36 & 11 & 58 & 25 & 0.306 \\
+
+Rural & 501 & 66 & 27 & 112 & 39 & 0.409 \\
+
+Urban & 230 & 10 & 3 & 4 & 7 & 0.300 \\
+
+\bottomrule\end{tabular}\tabnote{Descriptive group comparisons, not a fairness guarantee. Confidence intervals and sparse-group flags are in selected\_model\_subgroups.csv.}\end{table}
+
+\subsection{\textbf{Probability calibration and stress scenarios}}
+
+Primary probabilities range from 0.1061 to 0.1674, with mean 0.1382 against observed prevalence 0.1040. Five approximately equal-count rank groups retain tied scores together. The lowest group has observed dropout 3.4\%, compared with mean predicted risk 12.7\%; the highest group has observed dropout 20.5\%, compared with mean predicted risk 15.1\%. These summaries expose compression and errors hidden by a single 0.1--0.2 bin. Wilson intervals are unclustered; separate conditional district intervals are reported where sample support permits. No later outcomes refit calibration.
+
+\begin{figure*}[!t]\centering\includegraphics[width=0.94\textwidth]{fig_selected_model_audit.png}\caption{Descriptive rank-group calibration and matched comparator recall. The plotted Wilson intervals are unclustered and omit specification-selection uncertainty.}\end{figure*}
+
+Stress scenarios preserve the selected fit and cohort budget while removing attendance, parent-education or spending inputs, or perturbing spending/travel by 10\%. They describe sensitivity to input changes and do not establish causal effects or future robustness. Changing unused region identifiers and explicit missingness flags leaves predictions exactly unchanged.
+
+\begin{table}[!t]\centering\footnotesize\caption{Primary selected-model input sensitivity}
+
+\begin{tabular}{lrrr}\toprule Scenario & Alert overlap & TP & Recall\\\midrule
+
+Attendance absent & 0.884 & 30 & 0.395 \\
+
+Parent education absent & 0.781 & 34 & 0.447 \\
+
+Spending absent & 0.986 & 30 & 0.395 \\
+
+Spending +10\% & 0.993 & 30 & 0.395 \\
+
+Travel +10\% & 1.000 & 30 & 0.395 \\
+
+\bottomrule\end{tabular}\tabnote{Overlap is the fraction of the original 146 alerts retained. All scenarios are descriptive; the saved model and main policy remain fixed.}\end{table}
+
+\subsection{\textbf{Quantitative missingness diagnostic}}
+
+Little\textquotesingle s mean-pattern MCAR test is implemented using normal-model EM and the $n/(n-1)$ covariance adjustment (Little, 1988; Li, 2013, doi:10.1177/1536867X1301300407). The fixed seven-column quantitative subset comprises attendance, missed hours, teacher absence, travel, school spending, household size and asset count. Nominal and ordinal category codes are excluded. Raw and log-transformed sensitivities are both reported. The smallest missingness patterns have one child; clustering and skew further limit the chi-square reference. Thus these are exploratory diagnostics and do not identify MAR versus MNAR.
+
+\begin{table}[!t]\centering\footnotesize\caption{Little MCAR diagnostic on quantitative inputs}
+
+\begin{tabular}{llrrr}\toprule Cohort & Scale & Statistic & df & $p$\\\midrule
+
+Training & raw & 329.80 & 102 & 8.3e-26 \\
+
+Training & log1p & 352.69 & 102 & 2.5e-29 \\
+
+Primary & raw & 59.44 & 33 & 0.0032 \\
+
+Primary & log1p & 74.73 & 33 & 4.5e-05 \\
+
+\bottomrule\end{tabular}\tabnote{All EM fits converge. The independence and distributional limitations preclude a population-level missingness-mechanism claim.}\end{table}
+
+\subsection{\textbf{Workload and independent evidence}}
+
+The 20\% rule is an assumed review capacity, not an estimated staffing limit or a 50\% probability threshold. Cost per contact, burden of a false alert and cost of missing a dropout require stakeholder input; monetary benefits are not estimated. Independent outcomes, larger effective event counts, follow-up tracing and a defined support evaluation remain necessary. The local dashboard is a single-computer research prototype; cloud deployment is deferred. The reproducible walkthrough maps each technical criterion to code, tests and aggregate results.

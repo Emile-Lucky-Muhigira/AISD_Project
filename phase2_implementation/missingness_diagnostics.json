@@ -1,0 +1,102 @@
+[
+  {
+    "cohort": "training",
+    "transform": "raw",
+    "features": [
+      "attend_hours",
+      "missed_hours",
+      "teacher_absent_days",
+      "travel_minutes",
+      "school_spend",
+      "hh_size",
+      "asset_count"
+    ],
+    "statistic": 329.79837894881456,
+    "df": 102,
+    "p_value": 8.285947083283486e-26,
+    "n": 1307,
+    "columns": 7,
+    "patterns": 23,
+    "minimum_pattern_n": 1,
+    "iterations": 94,
+    "converged": true,
+    "covariance_condition": 2.87378812875571,
+    "covariance_adjustment": "EM maximum likelihood covariance multiplied by n/(n-1)",
+    "interpretation": "Exploratory normal-model diagnostic; categorical inputs excluded; not cluster-adjusted; rejection does not distinguish MAR from MNAR"
+  },
+  {
+    "cohort": "training",
+    "transform": "log1p",
+    "features": [
+      "attend_hours",
+      "missed_hours",
+      "teacher_absent_days",
+      "travel_minutes",
+      "school_spend",
+      "hh_size",
+      "asset_count"
+    ],
+    "statistic": 352.6906266116396,
+    "df": 102,
+    "p_value": 2.4705872725655435e-29,
+    "n": 1307,
+    "columns": 7,
+    "patterns": 23,
+    "minimum_pattern_n": 1,
+    "iterations": 111,
+    "converged": true,
+    "covariance_condition": 3.557890767560836,
+    "covariance_adjustment": "EM maximum likelihood covariance multiplied by n/(n-1)",
+    "interpretation": "Exploratory normal-model diagnostic; categorical inputs excluded; not cluster-adjusted; rejection does not distinguish MAR from MNAR"
+  },
+  {
+    "cohort": "primary",
+    "transform": "raw",
+    "features": [
+      "attend_hours",
+      "missed_hours",
+      "teacher_absent_days",
+      "travel_minutes",
+      "school_spend",
+      "hh_size",
+      "asset_count"
+    ],
+    "statistic": 59.43921700948812,
+    "df": 33,
+    "p_value": 0.0031922156658976595,
+    "n": 731,
+    "columns": 7,
+    "patterns": 8,
+    "minimum_pattern_n": 1,
+    "iterations": 15,
+    "converged": true,
+    "covariance_condition": 3.9608583839163556,
+    "covariance_adjustment": "EM maximum likelihood covariance multiplied by n/(n-1)",
+    "interpretation": "Exploratory normal-model diagnostic; categorical inputs excluded; not cluster-adjusted; rejection does not distinguish MAR from MNAR"
+  },
+  {
+    "cohort": "primary",
+    "transform": "log1p",
+    "features": [
+      "attend_hours",
+      "missed_hours",
+      "teacher_absent_days",
+      "travel_minutes",
+      "school_spend",
+      "hh_size",
+      "asset_count"
+    ],
+    "statistic": 74.72876565618266,
+    "df": 33,
+    "p_value": 4.4804984539600094e-05,
+    "n": 731,
+    "columns": 7,
+    "patterns": 8,
+    "minimum_pattern_n": 1,
+    "iterations": 16,
+    "converged": true,
+    "covariance_condition": 4.919325717624695,
+    "covariance_adjustment": "EM maximum likelihood covariance multiplied by n/(n-1)",
+    "interpretation": "Exploratory normal-model diagnostic; categorical inputs excluded; not cluster-adjusted; rejection does not distinguish MAR from MNAR"
+  }
+]

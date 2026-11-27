@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-27",
+  "scope": "Selected-model aggregate audit, local dashboard, report and documentation; selected artifact unchanged. No full benchmark-notebook rerun or deployment.",
+  "tests": {
+    "passed": 116,
+    "command": "python -m unittest discover -s tests -v"
+  },
+  "dependency_check": "passed",
+  "fresh_minimal_environment": {
+    "python": "3.11.9",
+    "requirements": "requirements-dashboard.txt",
+    "dashboard_tests_passed": 4,
+    "synthetic_rows_scored": 60,
+    "alerts": 12,
+    "scope": "Clean dashboard installation; not a fresh full research rebuild"
+  },
+  "browser": {
+    "verified": [
+      "Synthetic demo scored 60 fictional children with 12 alerts",
+      "Review queue and filter controls visible"
+    ],
+    "unverified": [
+      "Download completion: browser event check stalled despite bounded wait; automated HTTP attachment/export checks passed"
+    ]
+  },
+  "deployment": "deferred",
+  "unresolved": [
+    "Independent unseen outcomes",
+    "Larger independent evaluation event count",
+    "Unmeasured attrition",
+    "Validated support effectiveness"
+  ],
+  "sha256": {
+    "README.md": "572507d195542ff270ceb1168fc331bfbde9a202a8c3222ee3c79cf16bb078e2",
+    "requirements-dashboard.txt": "f42a83b19d9b577d4d7aaa0c0ae9b15b988c0dfa2fcfd7d9310968c29a2b3160",
+    "EVALUATION_WALKTHROUGH.md": "8b6e1e0653f3c01ee7bb7d9167df833a41f509a5dc7a0c2a3a5b26a8e74f6118",
+    "src/selected_model_audit.py": "9d74b20c8be361d786dcd16240a641bca41c67a493d1db8eea6700278c0d920b",
+    "src/dashboard.py": "c8f4f929ed55438971e7f3d1a60ed155b7a79d2f87b26848f3ea506256a02d95",
+    "src/missingness_diagnostics.py": "6a2d9c40dda0b6165a8b89a5f437dde61b40ada0a0f12250f356cb3b9883a919",
+    "ui/app.js": "019f26ac20c90b0ceb03b3f7242b5403361cbfcacf334280906672590c46a934",
+    "ui/index.html": "2ffbf29b8f16c633aecda64c494f722582a5b840b31924c9fe04b3d3bc54c57c",
+    "ui/style.css": "98b391d5b7b769d4a9a7eb0dded04732a7c0a30ffd04ed0caee09555950d0109",
+    "tests/test_dashboard.py": "704a829d74abf4c093ca94fedf6edc7794b994faaba5e3779a969c588e22cd27",
+    "tests/test_selected_model_audit.py": "81aece05b3e5e35e4127bb20e2bdfa96c03dee0584e4422a74425654f6718d63",
+    "examples/synthetic_children.csv": "5e92b8af81301a42687dd3a98ede74b2bc2ddd0e6ee45d2ccba2d87f377735ec"
+  }
+}

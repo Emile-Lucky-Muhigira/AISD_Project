@@ -466,7 +466,7 @@ The selected pipeline is trained by \texttt{python -m src.phase3\_readiness}. Th
 
 The scoring entry point \path{src/selected_model.py} accepts harmonized predictor rows, requires unique child identifiers and an explicit money basis, and rejects an outcome column. For 2013/14 nominal school spending it applies the fixed 174/107.5 (approximately 1.62) price adjustment. Other periods require a separately justified harmonization rule. The top-20\% rule ranks a supplied cohort and returns its risk scores and alerts; 0.5 is not used as a classification threshold.
 
-The notebook includes the eight required preprocessing diagnostics, comparative evidence and executable selected-model training. The comprehensive notebook execution record covers 45 code cells; selected-model training and its notebook cell are verified separately. Dated validation records identify the scope of each execution. The 107 tests cover preprocessing, evaluation, group separation, scoring and chronological guards. The validation-readiness module exports aggregate checks and sample-requirement scenarios. The report source, figures, metrics and protocol retain their repository filenames.
+The notebook includes the eight required preprocessing diagnostics, comparative evidence and executable selected-model training. The comprehensive notebook execution record covers 45 code cells; selected-model training and its notebook cell are verified separately. Dated validation records identify the scope of each execution. The 116 tests cover preprocessing, evaluation, group separation, scoring and chronological guards. The validation-readiness module exports aggregate checks and sample-requirement scenarios. The report source, figures, metrics and protocol retain their repository filenames.
 
 \newpage
 \subsection{\textbf{Prospective validation and practical use}}
@@ -483,6 +483,7 @@ The notebook includes the eight required preprocessing diagnostics, comparative 
 \textbf{Use alerts to support assessment.} A flagged child is a priority for further assessment, not a confirmed future dropout. A pilot would need a defined support pathway, staff capacity, record correction and tracking of assistance. Whether support improves retention requires a separate intervention evaluation. These are proposed validation and implementation activities, not completed work.
 
 \clearpage
+\input{selected_model_audit.tex}
 \section*{\textbf{Appendix: Plain-Language Guide to the Technical Terms}}
 The terms below are used in this report; terms already explained in the Phase 1 report keep the same meaning.
 

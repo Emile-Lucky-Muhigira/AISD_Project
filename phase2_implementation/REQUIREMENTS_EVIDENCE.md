@@ -25,3 +25,11 @@ All 45 code cells executed from a fresh project-environment kernel without error
 - Geographic grouping challenger: `experiments/geographic_grouping_results/README.md`, 360 training fits and matched temporal evaluation; appended notebook evidence cell checked separately. Training gains did not transfer to primary temporal capture; the town proxy is not included in the compact specification.
 
 - Selected compact model: `../src/phase3_readiness.py`, `../src/selected_model.py`; local fitted artifact in `../data/processed/selected_model.joblib`; metadata, metrics, coefficients, calibration and capacity outputs in this directory. The report describes retrospective selection explicitly.
+
+## Selected-model audit and local demonstration
+
+Selected-model subgroup errors, matched-development comparators, rank-group calibration, input stress tests and the quantitative missingness diagnostic are reproduced by `python -m src.selected_model_audit`. Aggregate results and the generated report section are retained in this directory. The selected artifact and headline metrics remain fixed.
+
+The local review dashboard, launcher, synthetic example, minimal runtime requirements and `../EVALUATION_WALKTHROUGH.md` support the evaluation demonstration. All 116 tests and dependency checks pass, including dashboard HTTP export and persistence tests. A fresh minimal environment passed the dashboard tests and scored 60 synthetic records. Browser verification confirmed scoring and review navigation; its download-event check stalled, so browser download completion is not claimed.
+
+Independent unseen outcomes, sufficient independent evaluation events and unresolved attrition remain research requirements. Deployment is deferred. Execution scope is recorded in `evaluation_validation.json`.

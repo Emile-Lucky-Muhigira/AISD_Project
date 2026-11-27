@@ -1,0 +1,28 @@
+{
+  "seed": 20261113,
+  "bootstrap_reps": 1000,
+  "selected_model_sha256": "0ae549f5a882ac8f97b508551594fed015b75989bba62769e991afed8ebed46c",
+  "fit_scope": "Comparators and ablations use 1049 existing development rows only; reserved and later outcomes do not fit them",
+  "selection": "Selected model and 20% policy unchanged; all new evaluations descriptive, not further selection",
+  "subgroup_policy": "Global cohort alerts sliced into groups; never independently allocate 20% within each subgroup",
+  "missingness_reference": "https://doi.org/10.1080/01621459.1988.10478722",
+  "missingness_scope": "Quantitative-only normal-model mean-pattern test; raw and log1p sensitivity; categorical inputs excluded; survey clustering, skew and small patterns limit chi-square inference",
+  "unresolved": [
+    "No independent untouched outcome cohort",
+    "No 120-150 primary evaluation events",
+    "Selective follow-up unresolved",
+    "No deployment performed"
+  ],
+  "python": "3.11.9",
+  "outputs": [
+    "phase2_implementation\\selected_model_calibration.csv",
+    "phase2_implementation\\selected_model_calibration_groups.csv",
+    "phase2_implementation\\selected_model_capacity.csv",
+    "phase2_implementation\\selected_model_coefficients.csv",
+    "phase2_implementation\\selected_model_comparators.csv",
+    "phase2_implementation\\selected_model_metrics.csv",
+    "phase2_implementation\\selected_model_probability_summary.csv",
+    "phase2_implementation\\selected_model_stress.csv",
+    "phase2_implementation\\selected_model_subgroups.csv"
+  ]
+}

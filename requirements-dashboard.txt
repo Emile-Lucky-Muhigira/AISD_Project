@@ -1,0 +1,8 @@
+# Minimal selected-model inference and local dashboard environment.
+# Full training, notebooks and audit plots use requirements.txt instead.
+numpy==2.4.6
+pandas==3.0.6
+scipy==1.17.1
+scikit-learn==1.9.1
+joblib==1.6.0
+threadpoolctl==3.7.0
