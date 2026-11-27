@@ -69,6 +69,33 @@ class DataIntakeTests(unittest.TestCase):
         mapping={k:k if k in IDENTIFIERS+['age'] else '' for k in IDENTIFIERS+CORE}
         with self.assertRaisesRegex(ValueError,'no other observed'):harmonize(self.frame.to_csv(index=False),mapping)
 
+    def test_missing_identifiers_generate_stable_unique_record_labels(self):
+        source=self.frame.drop(columns=IDENTIFIERS).to_csv(index=False)
+        mapping={**self.mapping,'FPrimary':'','hhmid':''}
+        aligned,audit=harmonize(source,mapping)
+        again,_=harmonize(source,mapping)
+        self.assertEqual(audit['generated_identifiers'],IDENTIFIERS)
+        self.assertFalse(aligned.duplicated(IDENTIFIERS).any())
+        self.assertEqual(aligned.FPrimary.tolist(),again.FPrimary.tolist())
+        np.testing.assert_array_equal(aligned[CORE].to_numpy(),self.frame[CORE].to_numpy())
+        with tempfile.TemporaryDirectory() as d:
+            app=Dashboard(database=Path(d)/'generated.db')
+            _,audit,preview=prepare_upload(dict(csv=source,mapping=mapping,basis='2009_10'),app.artifact)
+            self.assertTrue(any('Household membership is unknown' in w for w in preview['quality']['warnings']))
+
+    def test_one_missing_identifier_preserves_supplied_households(self):
+        source=self.frame.drop(columns='hhmid').to_csv(index=False)
+        aligned,audit=harmonize(source,{**self.mapping,'hhmid':''})
+        self.assertEqual(aligned.FPrimary.tolist(),self.frame.FPrimary.tolist())
+        self.assertEqual(audit['generated_identifiers'],['hhmid'])
+        self.assertTrue(aligned.hhmid.is_unique)
+
+    def test_age_mapping_cannot_be_generated(self):
+        with self.assertRaisesRegex(ValueError,'Age cannot be generated'):
+            harmonize(self.frame.to_csv(index=False),{**self.mapping,'age':''})
+        source=self.frame.rename(columns={'age':'age_in_years'}).to_csv(index=False)
+        self.assertEqual(inspect_source(source)['suggestions']['age'],'age_in_years')
+
     def test_tied_display_rank_matches_selected_allocation(self):
         with tempfile.TemporaryDirectory() as d:
             app=Dashboard(database=Path(d)/'reviews.db')

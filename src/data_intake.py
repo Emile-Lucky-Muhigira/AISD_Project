@@ -11,7 +11,7 @@ from .phase3_readiness import CORE
 IDENTIFIERS = ['FPrimary', 'hhmid']
 ALIASES = {
  'FPrimary':['household_id','household_code','family_id'], 'hhmid':['member_id','child_id','student_id','pupil_id'],
- 'age':['student_age','child_age','age_years'], 'sex':['gender','child_sex','student_gender'],
+ 'age':['student_age','child_age','age_years','age_of_child','age_in_years','child_age_years','completed_age'], 'sex':['gender','child_sex','student_gender'],
  'urbrur':['residence','residence_type','urban_rural'], 'over_age':['overage','years_over_age','age_for_grade_gap'],
  'attend_hours':['attendance_hours','hours_attended','weekly_attendance_hours'],
  'missed_hours':['hours_missed','absence_hours','weekly_missed_hours'],
@@ -64,9 +64,14 @@ def harmonize(text,mapping,travel='round_trip_minutes'):
     sources=[v for v in mapping.values() if v]
     if len(set(sources))!=len(sources):raise ValueError('One source column cannot supply multiple model fields.')
     if any(v not in frame for v in sources):raise ValueError('A mapped source column is no longer present.')
-    if any(not mapping[k] for k in IDENTIFIERS+['age']):raise ValueError('Household ID, child ID and age must be mapped.')
+    if not mapping['age']:raise ValueError("Choose the source column containing each child's age in completed years. Age cannot be generated or guessed.")
     if travel not in ('round_trip_minutes','one_way_minutes','round_trip_hours','one_way_hours'):raise ValueError('Declare travel time units and direction.')
     aligned=pd.DataFrame({k:frame[v] if v else pd.Series(np.nan,index=frame.index) for k,v in mapping.items()})
+    generated=[key for key in IDENTIFIERS if not mapping[key]]
+    source_digest=hashlib.sha256(text.encode()).hexdigest()
+    for key in generated:
+        prefix='UPLOAD-GROUP' if key=='FPrimary' else 'UPLOAD-CHILD'
+        aligned[key]=[f'{prefix}-{source_digest[:16]}-{i+1:05}' for i in range(len(frame))]
     # Convert only unambiguous, documented labels. Numeric codes are never guessed.
     labels={'sex':{'male':1,'female':2,'boy':1,'girl':2},'urbrur':{'urban':1,'rural':2},'electricity':{'yes':1,'no':0,'true':1,'false':0}}
     for field,values in labels.items():
@@ -79,7 +84,9 @@ def harmonize(text,mapping,travel='round_trip_minutes'):
     checked=validate_csv(aligned.to_csv(index=False))
     if checked[CORE[1:]].notna().sum(axis=1).eq(0).any():raise ValueError('Some rows contain age but no other observed predictors. Supply substantive information before scoring.')
     audit=dict(mapping=mapping,travel_basis=travel,travel_multiplier=factor,discarded_columns=[c for c in frame if c not in sources],
-               unavailable_fields=[k for k in CORE if not mapping[k]],source_rows=len(frame),source_sha256=hashlib.sha256(text.encode()).hexdigest())
+               unavailable_fields=[k for k in CORE if not mapping[k]],generated_identifiers=generated,
+               identifier_note='Generated IDs identify upload rows only; household relationships and identity across uploads are not established.' if generated else '',
+               source_rows=len(frame),source_sha256=source_digest)
     return checked,audit
 
 def quality_report(frame,artifact,basis):
@@ -105,6 +112,10 @@ def prepare_upload(data,artifact):
     if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum().sum()==0:
         raise ValueError('Only age and sex are available. Use the Uwezo compatibility demo on Upload & check; supply substantive predictors before scoring.')
     quality=quality_report(frame,artifact,basis)
+    if audit['generated_identifiers']:
+        quality['warnings'].append('Upload-only IDs generated for: '+', '.join(audit['generated_identifiers'])+'. These are record labels, not recovered identities. Keep this file and row order for consistent labels; changed uploads are not linked automatically.')
+    if 'FPrimary' in audit['generated_identifiers']:
+        quality['warnings'].append('Household membership is unknown. Generated group labels do not indicate that children belong to different households.')
     audit['basis']=basis
     audit['quality']=quality
     digest=hashlib.sha256((frame.to_csv(index=False)+json.dumps(audit,sort_keys=True)).encode()).hexdigest()

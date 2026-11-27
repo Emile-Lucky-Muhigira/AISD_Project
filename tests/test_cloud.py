@@ -49,6 +49,16 @@ class CloudTests(unittest.TestCase):
             self.assertEqual(client.post('/api/score',headers=headers,json=params).status_code,400)
             confirmed={**params,'confirmed':True,'digest':preview.get_json()['digest']}
             self.assertEqual(client.post('/api/score',headers=headers,json=confirmed).status_code,200)
+            from src.dashboard import synthetic_demo
+            idless={**params,'csv':synthetic_demo().drop(columns=['FPrimary','hhmid']).to_csv(index=False),
+                    'mapping':{**params['mapping'],'FPrimary':'','hhmid':''}}
+            idless_preview=client.post('/api/preview',headers=headers,json=idless)
+            self.assertEqual(idless_preview.status_code,200)
+            self.assertEqual(idless_preview.json['audit']['generated_identifiers'],['FPrimary','hhmid'])
+            saved=client.post('/api/score',headers=headers,json={**idless,'confirmed':True,'digest':idless_preview.json['digest']})
+            self.assertEqual(saved.status_code,200)
+            self.assertEqual(len(saved.json['children']),60)
+            self.assertEqual(saved.json['provenance']['generated_identifiers'],['FPrimary','hhmid'])
             confirmed['basis']='2013_14'
             self.assertEqual(client.post('/api/score',headers=headers,json=confirmed).status_code,400)
 
