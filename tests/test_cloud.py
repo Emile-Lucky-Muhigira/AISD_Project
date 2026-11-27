@@ -1,0 +1,53 @@
+import base64
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+from pathlib import Path
+from src.cloud import create_app
+from src.dashboard import Dashboard, ROOT
+
+class CloudTests(unittest.TestCase):
+    def test_missing_secret_fails_closed(self):
+        with patch.dict(os.environ, {'ELIMU_PASSWORD':''}):
+            with self.assertRaises(RuntimeError): create_app()
+
+    def test_authentication_scoring_export_and_persistence(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {'ELIMU_USERNAME':'evaluator','ELIMU_PASSWORD':'test-only-secret-not-for-deployment'}):
+            db=Path(directory)/'review.sqlite3'
+            dashboard=Dashboard(database=db)
+            client=create_app(dashboard).test_client()
+            self.assertEqual(client.get('/healthz').status_code,200)
+            for route in ('/','/api/config','/api/cohorts','/api/evidence','/export.csv','/demo.csv'):
+                self.assertEqual(client.get(route).status_code,401)
+            auth={'Authorization':'Basic '+base64.b64encode(b'evaluator:test-only-secret-not-for-deployment').decode()}
+            config=client.get('/api/config',headers=auth).get_json()
+            self.assertEqual(client.post('/api/demo',headers=auth,json={}).status_code,403)
+            headers={**auth,'X-Review-Token':config['token']}
+            cohort=client.post('/api/demo',headers=headers,json={}).get_json()
+            self.assertEqual(len(cohort['children']),60)
+            self.assertEqual(sum(c['selected'] for c in cohort['children']),12)
+            child=cohort['children'][0]['id']
+            self.assertEqual(client.post('/api/review',headers=headers,json=dict(cohort=cohort['id'],child=child,status='Reviewed',note='Synthetic test')).status_code,200)
+            response=client.get('/export.csv',headers=auth,query_string=dict(cohort=cohort['id'],priority='priority'))
+            self.assertEqual(response.status_code,200)
+            record=client.get('/processing.json',headers=auth,query_string={'cohort':cohort['id']})
+            self.assertEqual(record.status_code,200)
+            self.assertEqual(record.get_json()['quality']['rows'],60)
+            self.assertNotIn('children',record.get_json())
+            self.assertIn('attachment',response.headers['Content-Disposition'])
+            self.assertEqual(len(response.text.splitlines()),13)
+            restarted=Dashboard(database=db)
+            self.assertEqual(restarted.cohort(cohort['id'])['children'][0]['review']['note'],'Synthetic test')
+            self.assertEqual(client.post('/api/score',headers=headers,json={'csv':'age\n99','basis':'2009_10'}).status_code,400)
+
+            params=dict(csv=client.get('/demo.csv',headers=auth).text,mapping={k:k for k in ['FPrimary','hhmid']+list(config['fields'])},basis='2009_10',travel='round_trip_minutes')
+            inspected=client.post('/api/inspect',headers=headers,json={'csv':params['csv']})
+            self.assertEqual(inspected.status_code,200)
+            preview=client.post('/api/preview',headers=headers,json=params)
+            self.assertEqual(preview.status_code,200)
+            self.assertEqual(client.post('/api/score',headers=headers,json=params).status_code,400)
+            confirmed={**params,'confirmed':True,'digest':preview.get_json()['digest']}
+            self.assertEqual(client.post('/api/score',headers=headers,json=confirmed).status_code,200)
+            confirmed['basis']='2013_14'
+            self.assertEqual(client.post('/api/score',headers=headers,json=confirmed).status_code,400)

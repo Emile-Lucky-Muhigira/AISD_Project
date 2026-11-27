@@ -102,15 +102,19 @@ def synthetic_demo():
 
 
 class Dashboard:
-    def __init__(self, root=ROOT, artifact=None):
+    def __init__(self, root=ROOT, artifact=None, database=None):
         self.root=Path(root)
         self.artifact=artifact if artifact is not None else joblib.load(self.root/'data/processed/selected_model.joblib')
-        self.db=self.root/'data/processed/dashboard.sqlite3'
+        self.db=Path(database) if database else self.root/'data/processed/dashboard.sqlite3'
         self.lock=threading.Lock()
         self.token=uuid.uuid4().hex
+        self.storage_label='Hosted shared workspace' if database else 'Local workspace'
         self.db.parent.mkdir(parents=True,exist_ok=True)
         with self.connect() as c:
             c.executescript('CREATE TABLE IF NOT EXISTS cohorts(id TEXT PRIMARY KEY, created TEXT, basis TEXT, demo INTEGER, frame TEXT); CREATE TABLE IF NOT EXISTS reviews(cohort TEXT, child TEXT, status TEXT, note TEXT, updated TEXT, PRIMARY KEY(cohort,child));')
+
+            if 'metadata' not in {r[1] for r in c.execute('PRAGMA table_info(cohorts)')}:
+                c.execute("ALTER TABLE cohorts ADD COLUMN metadata TEXT NOT NULL DEFAULT '{}'")
 
     @contextmanager
     def connect(self):
@@ -121,17 +125,21 @@ class Dashboard:
         finally:
             connection.close()
 
-    def create(self, frame, basis, demo=False):
+    def prepare_upload(self, data):
+        from .data_intake import prepare_upload
+        return prepare_upload(data, self.artifact)
+
+    def create(self, frame, basis, demo=False, metadata=None):
         # Score before persisting so invalid requests never create a cohort.
         predict_selected(self.artifact,frame,money_basis=basis)
         key=uuid.uuid4().hex
         with self.connect() as c:
-            c.execute('INSERT INTO cohorts VALUES(?,?,?,?,?)',(key,datetime.now(timezone.utc).isoformat(),basis,int(demo),frame.to_json(orient='split')))
+            c.execute('INSERT INTO cohorts(id,created,basis,demo,frame,metadata) VALUES(?,?,?,?,?,?)',(key,datetime.now(timezone.utc).isoformat(),basis,int(demo),frame.to_json(orient='split'),json.dumps(metadata or {})))
         return self.cohort(key)
 
     def cohort(self, key):
         with self.connect() as c:
-            row=c.execute('SELECT created,basis,demo,frame FROM cohorts WHERE id=?',(key,)).fetchone()
+            row=c.execute('SELECT created,basis,demo,frame,metadata FROM cohorts WHERE id=?',(key,)).fetchone()
             reviews={r[0]:dict(status=r[1],note=r[2],updated=r[3]) for r in c.execute('SELECT child,status,note,updated FROM reviews WHERE cohort=?',(key,))}
         if not row:
             raise ValueError('Cohort not found.')
@@ -144,17 +152,21 @@ class Dashboard:
         transformed=pipe[:-1].transform(aligned)
         slope=float(self.artifact['calibrator'].coef_[0,0])
         contributions=transformed*pipe.named_steps['model'].coef_[0]*slope
+        from .data_intake import quality_report
+        used=pipe.named_steps['fill'].transform(pipe.named_steps['context'].transform(aligned))
         children=[]
         for i,r in scores.iterrows():
             child=hashlib.sha256(json.dumps([str(r.FPrimary),str(r.hhmid)]).encode()).hexdigest()[:24]
             values={c:None if pd.isna(frame.iloc[i][c]) else float(frame.iloc[i][c]) for c in CORE}
-            reasons=[dict(feature=c,label=FIELDS[c][0],value=values[c],contribution=float(contributions[i,j]),imputed=values[c] is None) for j,c in enumerate(CORE)]
-            children.append(dict(id=child,label=f'{r.FPrimary} / {r.hhmid}',probability=float(r.probability),selected=bool(r.selected),values=values,
-              missing=sum(v is None for v in values.values()),reasons=sorted(reasons,key=lambda x:abs(x['contribution']),reverse=True),
+            reasons=[dict(feature=c,label=FIELDS[c][0],value=values[c],used_value=float(used[i,j]),contribution=float(contributions[i,j]),imputed=values[c] is None) for j,c in enumerate(CORE)]
+            children.append(dict(id=child,_tie_key=f'{r.FPrimary}:{r.hhmid}',label=f'{r.FPrimary} / {r.hhmid}',probability=float(r.probability),selected=bool(r.selected),values=values,
+              processed={c:float(used[i,j]) for j,c in enumerate(CORE)},missing=sum(v is None for v in values.values()),reasons=sorted(reasons,key=lambda x:abs(x['contribution']),reverse=True),
               review=reviews.get(child,dict(status='Not reviewed',note='',updated=None))))
-        children.sort(key=lambda x:(-x['probability'],x['id']))
-        for i,c in enumerate(children): c['rank']=i+1
-        return dict(id=key,created=row[0],basis=row[1],demo=bool(row[2]),children=children,
+        children.sort(key=lambda x:(-x['probability'],hashlib.sha256(x['_tie_key'].encode()).hexdigest(),x['_tie_key']))
+        for i,c in enumerate(children):
+            c['rank']=i+1
+            del c['_tie_key']
+        return dict(id=key,created=row[0],basis=row[1],demo=bool(row[2]),children=children,quality=quality_report(frame,self.artifact,row[1]),provenance=json.loads(row[4]),
                     missing_cells=int(frame[CORE].isna().sum().sum()),missing_children=int(frame[CORE].isna().any(axis=1).sum()))
 
     def save_review(self,key,child,status,note):
@@ -186,6 +198,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             parsed=urlsplit(self.path)
+            if parsed.path=='/processing.json':
+                key=parse_qs(parsed.query).get('cohort',[''])[0]
+                cohort=self.server.dashboard.cohort(key)
+                return self.send(dict(created=cohort['created'],quality=cohort['quality'],provenance=cohort['provenance']),download='ElimuSentry_Processing_Record.json')
             if parsed.path=='/export.csv':
                 args=parse_qs(parsed.query)
                 key=args.get('cohort',[''])[0]
@@ -193,7 +209,7 @@ class Handler(BaseHTTPRequestHandler):
                 content=export_review_csv(cohort,args.get('priority',['all'])[0],args.get('status',['all'])[0],args.get('search',[''])[0])
                 return self.send(content,kind='text/csv',download='ElimuSentry_Review_List.csv')
             if self.path=='/api/config':
-                return self.send(dict(token=self.server.dashboard.token,fields={k:dict(label=v[0],min=v[1],max=v[2]) for k,v in FIELDS.items()}))
+                return self.send(dict(token=self.server.dashboard.token,workspace=self.server.dashboard.storage_label,fields={k:dict(label=v[0],min=v[1],max=v[2]) for k,v in FIELDS.items()}))
             if self.path=='/api/cohorts':
                 with self.server.dashboard.connect() as c:
                     rows=c.execute('SELECT id,created,basis,demo FROM cohorts ORDER BY created DESC').fetchall()
@@ -224,6 +240,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(dict(error='Request must be smaller than 8 MB.'),413)
             data=json.loads(self.rfile.read(length))
             app=self.server.dashboard
+            if self.path=='/api/inspect':
+                from .data_intake import inspect_source
+                return self.send(inspect_source(data['csv']))
+            if self.path=='/api/preview':
+                return self.send(app.prepare_upload(data)[2])
+            if self.path=='/api/score' and 'mapping' in data:
+                frame,audit,preview=app.prepare_upload(data)
+                if data.get('confirmed') is not True or data.get('digest')!=preview['digest']:
+                    raise ValueError('Review and confirm the current data checks before scoring.')
+                return self.send(app.create(frame,data['basis'],metadata=audit))
             if self.path=='/api/score':
                 return self.send(app.create(validate_csv(data['csv']),data['basis']))
             if self.path=='/api/demo':

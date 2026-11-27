@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-27",
+  "scope": "Local UI/data-intake enhancement verification; running Azure site not replaced",
+  "automated_tests_passed": 125,
+  "dependency_check": "passed",
+  "javascript_syntax": "passed",
+  "browser_verified": [
+    "Canonical synthetic CSV upload",
+    "Mapping suggestions and explicit spending basis",
+    "Quality preview: 60 rows, 12 missing cells, 98.6 percent observed inputs",
+    "Confirmation required before scoring",
+    "60 assessed and 12 priority alerts",
+    "Child mapped/model value explanations",
+    "Mobile upload layout at 390 pixels"
+  ],
+  "docker_verified": [
+    "Password protection",
+    "Alias inspection",
+    "Preview and digest confirmation",
+    "Frozen selected-model scoring",
+    "Processing-record JSON download",
+    "Filtered CSV export"
+  ],
+  "limitations": [
+    "Suggestions are deterministic aliases, not semantic inference or automatic model learning",
+    "Codes, units and feature definitions require human confirmation",
+    "No validation established for a new population",
+    "Hosted evaluation workspace is shared by authenticated users",
+    "Azure redeployment and live checks pending"
+  ],
+  "selected_model_sha256": "0ae549f5a882ac8f97b508551594fed015b75989bba62769e991afed8ebed46c",
+  "archive_sha256": "cd27b553860a8086f783cdc57b896802047761110e4485c8a18b5b553581094c",
+  "source_sha256": {
+    "src/dashboard.py": "e8b710f5ed370b3762768560124dcf04fe230d0213bacb7c2462f1812488aeaa",
+    "src/cloud.py": "139e26561d053a080a8a86ffe77f472322709def93600672de8ab77247fab726",
+    "src/data_intake.py": "dc39ec9c077caec577885243f5d723ad73838e449addbbd667e93c74a5241bcc",
+    "src/package_deployment.py": "3fe663666fda7f4b470ed2fa607756f1baaa3731db872d8f67ef4d0d0db6b56a",
+    "ui/app.js": "4e93d30929d4457d4135223aa6cace1a9e1009bc632b5756d97ff106608ef746",
+    "ui/index.html": "26942b3e6f4f708afef794868245575db98bee74a398a9851609cd8f24035d89",
+    "ui/style.css": "eeee09c1b66c209f48529ffe9d47cf9556843a559d97a4d93b27ddc59f2b2eed",
+    "tests/test_data_intake.py": "6247070717de70a25167916b0d86cfcadcbbc3a7f4ebbad4a75024909b310c61",
+    "tests/test_cloud.py": "fcd3cd68e87a53644a2aad8059fab188707df3d25e3e0c803339b19e7493ac1d"
+  }
+}

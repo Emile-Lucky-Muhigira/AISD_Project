@@ -1,0 +1,94 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+import numpy as np
+from src.dashboard import Dashboard, synthetic_demo, validate_csv
+from src.data_intake import inspect_source, harmonize, prepare_upload, CORE, IDENTIFIERS
+
+class DataIntakeTests(unittest.TestCase):
+    def setUp(self):
+        self.frame=synthetic_demo()
+        self.mapping={k:k for k in IDENTIFIERS+CORE}
+
+    def test_aliases_ambiguity_and_duplicate_headers(self):
+        changed=self.frame.rename(columns={'age':'student_age','hh_size':'household_members'})
+        info=inspect_source(changed.to_csv(index=False))
+        self.assertEqual(info['suggestions']['age'],'student_age')
+        self.assertEqual(info['suggestions']['hh_size'],'household_members')
+        changed['age']=changed.student_age
+        self.assertEqual(inspect_source(changed.to_csv(index=False))['suggestions']['age'],'')
+        with self.assertRaisesRegex(ValueError,'Duplicate'):inspect_source('age,age\n8,8')
+
+    def test_mapping_labels_travel_and_identity_strings(self):
+        self.frame['FPrimary']='0001'
+        self.frame['hhmid']=[f'{n:03}' for n in range(len(self.frame))]
+        self.frame['sex']=self.frame.sex.map({1:'male',2:'female'})
+        self.frame['electricity']=self.frame.electricity.map({1:'yes',0:'no'})
+        self.frame.travel_minutes=1
+        aligned,audit=harmonize(self.frame.to_csv(index=False),self.mapping,'one_way_hours')
+        self.assertTrue(aligned.travel_minutes.eq(120).all())
+        self.assertEqual(aligned.iloc[0].FPrimary,'0001')
+        self.assertEqual(aligned.iloc[0].hhmid,'000')
+        self.assertEqual(audit['travel_multiplier'],120)
+
+    def test_nonmatching_codes_and_duplicate_mappings_rejected(self):
+        for frame in (self.frame.assign(sex='girl'),self.frame.assign(age='ten'),self.frame.assign(age=np.nan),self.frame.assign(age=19)):
+            with self.assertRaises(ValueError):harmonize(frame.to_csv(index=False),self.mapping)
+        mapping={**self.mapping,'hhmid':'FPrimary'}
+        with self.assertRaisesRegex(ValueError,'multiple'):harmonize(self.frame.to_csv(index=False),mapping)
+        with self.assertRaises(ValueError):harmonize(self.frame.to_csv(index=False),self.mapping,'unknown')
+
+    def test_unavailable_inputs_explicitly_reported_and_extras_not_saved(self):
+        with tempfile.TemporaryDirectory() as d:
+            app=Dashboard(database=Path(d)/'reviews.db')
+            source=self.frame.assign(contact_email='private@example.invalid').drop(columns='father_edu')
+            mapping={**self.mapping,'father_edu':''}
+            params=dict(csv=source.to_csv(index=False),mapping=mapping,basis='2013_14',travel='round_trip_minutes')
+            before=app.artifact['pipeline'].named_steps['fill'].statistics_.copy()
+            aligned,audit,preview=prepare_upload(params,app.artifact)
+            self.assertIn('father_edu',audit['unavailable_fields'])
+            self.assertEqual(preview['quality']['rows'],60)
+            self.assertEqual(preview['quality']['fields'][10]['missing'],60)
+            self.assertEqual(preview['quality']['spending_divisor'],174/107.5)
+            result=app.create(aligned,'2013_14',metadata=audit)
+            with app.connect() as connection:
+                stored=connection.execute('SELECT frame FROM cohorts WHERE id=?',(result['id'],)).fetchone()[0]
+            self.assertNotIn('private@example.invalid',stored)
+            self.assertNotIn('contact_email',stored)
+            self.assertEqual(result['provenance']['mapping'],mapping)
+            row=result['children'][0]
+            self.assertIsNone(row['values']['father_edu'])
+            self.assertAlmostEqual(row['processed']['father_edu'],before[10])
+            self.assertAlmostEqual(row['processed']['school_spend'],row['values']['school_spend']/(174/107.5))
+            np.testing.assert_array_equal(before,app.artifact['pipeline'].named_steps['fill'].statistics_)
+            params['travel']='one_way_minutes'
+            self.assertNotEqual(prepare_upload(params,app.artifact)[2]['digest'],preview['digest'])
+
+    def test_age_only_records_rejected(self):
+        mapping={k:k if k in IDENTIFIERS+['age'] else '' for k in IDENTIFIERS+CORE}
+        with self.assertRaisesRegex(ValueError,'no other observed'):harmonize(self.frame.to_csv(index=False),mapping)
+
+    def test_tied_display_rank_matches_selected_allocation(self):
+        with tempfile.TemporaryDirectory() as d:
+            app=Dashboard(database=Path(d)/'reviews.db')
+            frame=self.frame.copy()
+            for field in CORE:frame[field]=self.frame.iloc[0][field]
+            result=app.create(frame,'2009_10')
+            self.assertTrue(all(c['selected'] for c in result['children'][:12]))
+            self.assertFalse(any(c['selected'] for c in result['children'][12:]))
+
+    def test_existing_cohort_and_notes_survive_metadata_migration(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as d:
+            db=Path(d)/'legacy.db'
+            with sqlite3.connect(db) as connection:
+                connection.executescript('CREATE TABLE cohorts(id TEXT PRIMARY KEY,created TEXT,basis TEXT,demo INTEGER,frame TEXT); CREATE TABLE reviews(cohort TEXT,child TEXT,status TEXT,note TEXT,updated TEXT,PRIMARY KEY(cohort,child));')
+                connection.execute('INSERT INTO cohorts VALUES(?,?,?,?,?)',('old','2026-11-01','2009_10',1,self.frame.to_json(orient='split')))
+                connection.execute('INSERT INTO reviews VALUES(?,?,?,?,?)',('old','existing-child','Reviewed','Retain this note','2026-11-01'))
+            connection.close()
+            app=Dashboard(database=db)
+            self.assertEqual(len(app.cohort('old')['children']),60)
+            self.assertEqual(app.cohort('old')['provenance'],{})
+            with app.connect() as connection:
+                self.assertEqual(connection.execute('SELECT note FROM reviews').fetchone()[0],'Retain this note')

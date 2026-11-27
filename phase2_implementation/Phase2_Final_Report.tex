@@ -41,13 +41,12 @@
 
 \begin{document}
 
-\title{\bfseries ElimuSentry - Phase 2: Pipeline Execution and Model Diagnostics\\
-\large\bfseries Reproducible preprocessing, retrospective model selection and risk estimation}
+\title{\bfseries ElimuSentry: School Dropout Risk Modelling and Evaluation\\
+\large\bfseries Phase 2 Technical Report: Data Processing, Model Selection and Risk Estimation}
 
 \author{\IEEEauthorblockN{Emile Lucky Muhigira}
 \IEEEauthorblockA{Carnegie Mellon University Africa, Kigali, Rwanda\\
 emuhigir@andrew.cmu.edu\\
-04-652 Artificial Intelligence System Design, Assignment 2, Phase 2 (Strategy Execution, Pipeline and Visual Diagnostics)\\
 Repository: \url{https://github.com/Emile-Lucky-Muhigira/AISD_Project}}}
 
 \maketitle
@@ -63,7 +62,7 @@ data preprocessing, scikit-learn pipeline, leakage prevention, visual diagnostic
 % ===============================================================
 \section{\textbf{Introduction}}
 % ===============================================================
-\textbf{Aim of this phase.} Phase 1 used the Ghana Socioeconomic Panel Survey \cite{gsps} and decided how to fill gaps, treat extreme values, remove repeating features, encode categories, rescale numbers and split the data with fold-fitted preprocessing \cite{phase1}. Phase 2 has three tasks, which follow the assignment: (1) implement that strategy as fully runnable code with a strict X\_train / X\_test separation; (2) check every assumption with eight diagnostic figures; and (3) record where reality agreed with the plan and where it forced a change.
+\textbf{Aim of this phase.} Phase 1 used the Ghana Socioeconomic Panel Survey \cite{gsps} and decided how to fill gaps, treat extreme values, remove repeating features, encode categories, rescale numbers and split the data with fold-fitted preprocessing \cite{phase1}. This report addresses three objectives: (1) implement that strategy as fully runnable code with a strict X\_train / X\_test separation; (2) check every assumption with eight diagnostic figures; and (3) record where reality agreed with the plan and where it forced a change.
 
 \textbf{What is in the repository.} \path{src/transformers.py} holds the custom preparation steps; \path{src/pipeline_builder.py} assembles them into the pipeline; \path{phase2_implementation/notebooks/pipeline_execution.ipynb} runs everything from start to finish, saves the eight figures to \path{figures/} at 300 DPI, writes the processed tables to \path{data/processed/} and the decision log to \path{phase2_implementation/decision_log.csv}. The execution verification at the end of this report records the status of the integrated notebook rerun.
 

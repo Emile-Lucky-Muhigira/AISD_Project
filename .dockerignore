@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!requirements-dashboard.txt
+!requirements-cloud.txt
+!src/
+!src/**
+src/**/__pycache__/
+!ui/
+!ui/**
+!phase2_implementation/
+!phase2_implementation/selected_model_metrics.csv
+!phase2_implementation/temporal_precision_recall_f1.csv
+!data/
+!data/processed/
+!data/processed/selected_model.joblib
