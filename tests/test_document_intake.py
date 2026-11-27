@@ -67,6 +67,15 @@ class DocumentIntakeTests(unittest.TestCase):
         selected=inspect_archive(stream.getvalue(),'folder/children.xlsx','0')
         self.assertIn('0001',selected['csv'])
 
+    def test_wide_survey_supported_consistently(self):
+        from src.data_intake import inspect_source
+        rows=[[f'column_{i}' for i in range(439)],list(range(439))]
+        self.assertEqual(len(inspect_source(rows_to_csv(rows))['columns']),439)
+        with self.assertRaisesRegex(ValueError,'1,000 columns'):
+            rows_to_csv([[str(i) for i in range(1001)],list(range(1001))])
+        with self.assertRaisesRegex(ValueError,'1,000 columns'):
+            inspect_source(','.join(str(i) for i in range(1001))+'\n'+','.join('1' for i in range(1001)))
+
     def test_bad_headers_width_limits_and_format(self):
         for rows in [[['age','age'],[10,11]],[['age',''],[10,1]],[['age'],[10,1]],[['age']]]:
             with self.assertRaises(ValueError):rows_to_csv(rows)

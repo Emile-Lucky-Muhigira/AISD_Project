@@ -136,7 +136,7 @@ def create_app(dashboard=None):
 
     @app.errorhandler(413)
     def too_large(error):
-        return jsonify(error='Request exceeds the 8 MB server limit. Choose a CSV smaller than 7 MB.'),413
+        return jsonify(error='Request exceeds the 8 MB server limit. Choose a file smaller than 7 MB.'),413
 
     @app.errorhandler(ValueError)
     @app.errorhandler(KeyError)

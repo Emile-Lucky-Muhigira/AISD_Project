@@ -43,6 +43,7 @@ def read_source(text):
     header=next(csv.reader(io.StringIO(text)),[])
     if not header or any(not h.strip() for h in header):raise ValueError('Every column needs a nonblank header.')
     if len(set(header))!=len(header):raise ValueError('Duplicate column headers must be corrected first.')
+    if len(header)>1000:raise ValueError('Dataset exceeds 1,000 columns. Prepare a subset first.')
     frame=pd.read_csv(io.StringIO(text),dtype=str,keep_default_na=False,skip_blank_lines=False)
     if not 1<=len(frame)<=10000:raise ValueError('Upload between 1 and 10,000 children.')
     return frame.replace(r'^\s*$', np.nan,regex=True)

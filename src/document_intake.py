@@ -8,7 +8,7 @@ import pandas as pd
 
 SUPPORTED={'.csv','.xlsx','.xls','.sav','.dta','.pdf','.docx'}
 MAX_ROWS=10000
-MAX_COLUMNS=300
+MAX_COLUMNS=1000
 
 def check_office_zip(content):
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
@@ -21,7 +21,7 @@ def rows_to_csv(rows):
     if len(rows)<2:raise ValueError('The selected table needs a header and at least one data row.')
     if len(rows)-1>MAX_ROWS:raise ValueError('The selected table exceeds 10,000 data rows.')
     header=[str(v).strip() if v is not None else '' for v in rows[0]]
-    if not header or len(header)>MAX_COLUMNS or any(not h for h in header):raise ValueError('The first table row must contain nonblank headers (up to 300 columns).')
+    if not header or len(header)>MAX_COLUMNS or any(not h for h in header):raise ValueError('The first table row must contain nonblank headers (up to 1,000 columns).')
     if len(set(header))!=len(header):raise ValueError('The selected table has duplicate headers. Correct them in the source file.')
     if any(len(row)!=len(header) for row in rows):raise ValueError('Table rows have inconsistent widths; review merged cells or export a clean CSV.')
     stream=io.StringIO(newline='');writer=csv.writer(stream);writer.writerow(header)
@@ -69,7 +69,7 @@ def inspect_document(content,filename,table=None):
                 with pd.read_stata(io.BytesIO(content),iterator=True,convert_categoricals=False,convert_dates=False) as reader:
                     frame=reader.get_chunk(10001)
                 notes.append('Stata value codes are preserved; dates remain source numeric values. Confirm labels and units from your codebook.')
-            if len(frame)>MAX_ROWS or len(frame.columns)>MAX_COLUMNS:raise ValueError('Dataset exceeds 10,000 rows or 300 columns. Prepare a subset first.')
+            if len(frame)>MAX_ROWS or len(frame.columns)>MAX_COLUMNS:raise ValueError('Dataset exceeds 10,000 rows or 1,000 columns. Prepare a subset first.')
             frame=frame.astype(object).where(frame.notna(),None)
             tables=[dict(id='0',label='Data table',rows=len(frame),columns=len(frame.columns),available=bool(len(frame)))]
             if table=='0':rows_by_id['0']=[list(frame.columns)]+frame.values.tolist()
