@@ -13,3 +13,7 @@ src/**/__pycache__/
 !data/
 !data/processed/
 !data/processed/selected_model.joblib
+
+!data/processed/uwezo_demo/
+!data/processed/uwezo_demo/Uwezo_TZ2017_demo.csv
+!data/processed/uwezo_demo/profile.json

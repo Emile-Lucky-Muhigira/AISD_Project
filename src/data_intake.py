@@ -67,7 +67,7 @@ def harmonize(text,mapping,travel='round_trip_minutes'):
     if travel not in ('round_trip_minutes','one_way_minutes','round_trip_hours','one_way_hours'):raise ValueError('Declare travel time units and direction.')
     aligned=pd.DataFrame({k:frame[v] if v else pd.Series(np.nan,index=frame.index) for k,v in mapping.items()})
     # Convert only unambiguous, documented labels. Numeric codes are never guessed.
-    labels={'sex':{'male':1,'female':2},'urbrur':{'urban':1,'rural':2},'electricity':{'yes':1,'no':0,'true':1,'false':0}}
+    labels={'sex':{'male':1,'female':2,'boy':1,'girl':2},'urbrur':{'urban':1,'rural':2},'electricity':{'yes':1,'no':0,'true':1,'false':0}}
     for field,values in labels.items():
         aligned[field]=aligned[field].map(lambda v:values.get(str(v).strip().lower(),v) if pd.notna(v) else v)
     factor={'round_trip_minutes':1,'one_way_minutes':2,'round_trip_hours':60,'one_way_hours':120}[travel]
@@ -101,6 +101,8 @@ def quality_report(frame,artifact,basis):
 def prepare_upload(data,artifact):
     frame,audit=harmonize(data['csv'],data['mapping'],data.get('travel','round_trip_minutes'))
     basis=data.get('basis','')
+    if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum().sum()==0:
+        raise ValueError('Only age and sex are available. Use the Uwezo compatibility demo on Upload & check; supply substantive predictors before scoring.')
     quality=quality_report(frame,artifact,basis)
     audit['basis']=basis
     audit['quality']=quality

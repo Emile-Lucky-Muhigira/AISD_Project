@@ -74,6 +74,16 @@ def create_app(dashboard=None):
     def demo_csv():
         return csv_response(synthetic_demo().to_csv(index=False), 'ElimuSentry_Synthetic_Demo.csv')
 
+    @app.get('/api/uwezo-demo')
+    def uwezo_demo():
+        from .uwezo_demo import load_demo
+        return jsonify(load_demo())
+
+    @app.get('/uwezo-demo.csv')
+    def uwezo_csv():
+        from .uwezo_demo import DEMO_DIR
+        return csv_response((DEMO_DIR/'Uwezo_TZ2017_demo.csv').read_text(encoding='utf-8'), 'Uwezo_TZ2017_demo.csv')
+
     @app.get('/processing.json')
     def processing_record():
         cohort=dashboard.cohort(request.args.get('cohort',''))
@@ -90,6 +100,9 @@ def create_app(dashboard=None):
     def mutate(action):
         data=request.get_json()
         if not isinstance(data,dict):raise ValueError('Send a JSON object.')
+        if action=='compatibility':
+            from .uwezo_demo import compatibility
+            return jsonify(compatibility(data['csv']))
         if action=='inspect':
             from .data_intake import inspect_source
             return jsonify(inspect_source(data['csv']))

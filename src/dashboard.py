@@ -130,6 +130,8 @@ class Dashboard:
         return prepare_upload(data, self.artifact)
 
     def create(self, frame, basis, demo=False, metadata=None):
+        if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum().sum()==0:
+            raise ValueError('Age and sex alone are insufficient for this app assessment. Use the compatibility demonstration instead.')
         # Score before persisting so invalid requests never create a cohort.
         predict_selected(self.artifact,frame,money_basis=basis)
         key=uuid.uuid4().hex
@@ -144,6 +146,11 @@ class Dashboard:
         if not row:
             raise ValueError('Cohort not found.')
         frame=pd.read_json(io.StringIO(row[3]),orient='split',dtype={'FPrimary':str,'hhmid':str})
+        if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum().sum()==0:
+            from .data_intake import quality_report
+            quality=quality_report(frame,self.artifact,row[1])
+            return dict(id=key,created=row[0],basis=row[1],demo=bool(row[2]),children=[],assessment_withheld=True,
+                        quality=quality,provenance=json.loads(row[4]),missing_cells=quality['missing_cells'],missing_children=quality['missing_children'])
         scores=predict_selected(self.artifact,frame,money_basis=row[1])
         pipe=self.artifact['pipeline']
         aligned=frame.copy()
@@ -198,6 +205,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             parsed=urlsplit(self.path)
+            if parsed.path=='/api/uwezo-demo':
+                from .uwezo_demo import load_demo
+                return self.send(load_demo())
+            if parsed.path=='/uwezo-demo.csv':
+                from .uwezo_demo import DEMO_DIR
+                return self.send((DEMO_DIR/'Uwezo_TZ2017_demo.csv').read_text(encoding='utf-8'),kind='text/csv',download='Uwezo_TZ2017_demo.csv')
             if parsed.path=='/processing.json':
                 key=parse_qs(parsed.query).get('cohort',[''])[0]
                 cohort=self.server.dashboard.cohort(key)
@@ -240,6 +253,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(dict(error='Request must be smaller than 8 MB.'),413)
             data=json.loads(self.rfile.read(length))
             app=self.server.dashboard
+            if self.path=='/api/compatibility':
+                from .uwezo_demo import compatibility
+                return self.send(compatibility(data['csv']))
             if self.path=='/api/inspect':
                 from .data_intake import inspect_source
                 return self.send(inspect_source(data['csv']))

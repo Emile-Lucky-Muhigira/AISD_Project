@@ -33,7 +33,7 @@ class DataIntakeTests(unittest.TestCase):
         self.assertEqual(audit['travel_multiplier'],120)
 
     def test_nonmatching_codes_and_duplicate_mappings_rejected(self):
-        for frame in (self.frame.assign(sex='girl'),self.frame.assign(age='ten'),self.frame.assign(age=np.nan),self.frame.assign(age=19)):
+        for frame in (self.frame.assign(sex='unknown'),self.frame.assign(age='ten'),self.frame.assign(age=np.nan),self.frame.assign(age=19)):
             with self.assertRaises(ValueError):harmonize(frame.to_csv(index=False),self.mapping)
         mapping={**self.mapping,'hhmid':'FPrimary'}
         with self.assertRaisesRegex(ValueError,'multiple'):harmonize(self.frame.to_csv(index=False),mapping)

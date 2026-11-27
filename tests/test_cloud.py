@@ -51,3 +51,8 @@ class CloudTests(unittest.TestCase):
             self.assertEqual(client.post('/api/score',headers=headers,json=confirmed).status_code,200)
             confirmed['basis']='2013_14'
             self.assertEqual(client.post('/api/score',headers=headers,json=confirmed).status_code,400)
+
+            demo=client.get('/api/uwezo-demo',headers=auth)
+            self.assertEqual(demo.status_code,200)
+            self.assertFalse(demo.get_json()['report']['scoring_allowed'])
+            self.assertEqual(client.get('/api/uwezo-demo').status_code,401)

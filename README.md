@@ -259,3 +259,9 @@ The UI/data-intake verification passes all 125 automated tests, dependency check
 ### File-picker alternatives
 
 The upload page supports dragging one CSV into the drop area, pasting CSV text, and loading the synthetic example directly without downloading or opening a Windows file picker. The optional native picker no longer requests a custom MIME filter; CSV extensions and size limits are checked after selection. All intake paths use the existing server-side schema checks. These alternatives avoid a hanging Windows Open dialog; they do not repair Edge or Windows shell components. Direct example loading and pasted CSV were verified in the browser; native operating-system drag-and-drop remains a manual acceptance check.
+
+### Direct Uwezo compatibility demonstration
+
+On Upload & check, select **Use Uwezo compatibility demo directly**. It loads the locally prepared 60-record, pseudonymized Uwezo sample without a file picker, download or manual currency selection. The screen shows age/sex mappings and missing substantive fields, explicitly withholding predictions and saving no cohort. Both mapped and direct scoring paths reject demographics-only inputs; previously saved demographics-only assessments return a withheld state rather than a priority list. Ghana model fitting and result files remain unchanged.
+
+Prepare this private deployment asset with `python -m src.uwezo_demo --input PATH_TO_UWEZO_ZIP`. The resulting CSV and profile stay under ignored `data/processed/uwezo_demo/`; the Azure ZIP and Docker image include them for the authenticated demonstration. Source survey files, original IDs and raw outcomes are excluded. This real-data compatibility demonstration is distinct from the fictional synthetic scoring example.
