@@ -50,10 +50,8 @@ def export_review_csv(cohort, priority='all', status='all', search=''):
 
 
 def validate_csv(text):
-    header = next(csv.reader(io.StringIO(text)), [])
-    if len(header) != len(set(header)):
-        raise ValueError('Duplicate column names. Each column must appear once.')
-    frame = pd.read_csv(io.StringIO(text), dtype={'FPrimary':str,'hhmid':str})
+    from .data_intake import read_source
+    frame = read_source(text)
     required = ['FPrimary','hhmid']+CORE
     if set(frame)-set(required):
         raise ValueError('Remove unsupported columns: '+', '.join(sorted(set(frame)-set(required))))
@@ -130,7 +128,7 @@ class Dashboard:
         return prepare_upload(data, self.artifact)
 
     def create(self, frame, basis, demo=False, metadata=None):
-        if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum().sum()==0:
+        if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum(axis=1).eq(0).any():
             raise ValueError('Age and sex alone are insufficient for this app assessment. Use the compatibility demonstration instead.')
         # Score before persisting so invalid requests never create a cohort.
         predict_selected(self.artifact,frame,money_basis=basis)
@@ -146,9 +144,9 @@ class Dashboard:
         if not row:
             raise ValueError('Cohort not found.')
         frame=pd.read_json(io.StringIO(row[3]),orient='split',dtype={'FPrimary':str,'hhmid':str})
-        if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum().sum()==0:
+        if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum(axis=1).eq(0).any():
             from .data_intake import quality_report
-            quality=quality_report(frame,self.artifact,row[1])
+            quality=quality_report(frame,self.artifact,row[1],json.loads(row[4]))
             return dict(id=key,created=row[0],basis=row[1],demo=bool(row[2]),children=[],assessment_withheld=True,
                         quality=quality,provenance=json.loads(row[4]),missing_cells=quality['missing_cells'],missing_children=quality['missing_children'])
         scores=predict_selected(self.artifact,frame,money_basis=row[1])
@@ -173,7 +171,7 @@ class Dashboard:
         for i,c in enumerate(children):
             c['rank']=i+1
             del c['_tie_key']
-        return dict(id=key,created=row[0],basis=row[1],demo=bool(row[2]),children=children,quality=quality_report(frame,self.artifact,row[1]),provenance=json.loads(row[4]),
+        return dict(id=key,created=row[0],basis=row[1],demo=bool(row[2]),children=children,quality=quality_report(frame,self.artifact,row[1],json.loads(row[4])),provenance=json.loads(row[4]),
                     missing_cells=int(frame[CORE].isna().sum().sum()),missing_children=int(frame[CORE].isna().any(axis=1).sum()))
 
     def save_review(self,key,child,status,note):
@@ -206,10 +204,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             parsed=urlsplit(self.path)
             if parsed.path=='/api/uwezo-demo':
-                from .uwezo_demo import load_demo
+                from .uwezo_demo import load_demo, demo_available
+                if not demo_available():return self.send(dict(error='Optional external demonstration is disabled.'),404)
                 return self.send(load_demo())
             if parsed.path=='/uwezo-demo.csv':
-                from .uwezo_demo import DEMO_DIR
+                from .uwezo_demo import DEMO_DIR, demo_available
+                if not demo_available():return self.send(dict(error='Optional external demonstration is disabled.'),404)
                 return self.send((DEMO_DIR/'Uwezo_TZ2017_demo.csv').read_text(encoding='utf-8'),kind='text/csv',download='Uwezo_TZ2017_demo.csv')
             if parsed.path=='/processing.json':
                 key=parse_qs(parsed.query).get('cohort',[''])[0]
@@ -222,7 +222,8 @@ class Handler(BaseHTTPRequestHandler):
                 content=export_review_csv(cohort,args.get('priority',['all'])[0],args.get('status',['all'])[0],args.get('search',[''])[0])
                 return self.send(content,kind='text/csv',download='ElimuSentry_Review_List.csv')
             if self.path=='/api/config':
-                return self.send(dict(token=self.server.dashboard.token,workspace=self.server.dashboard.storage_label,fields={k:dict(label=v[0],min=v[1],max=v[2]) for k,v in FIELDS.items()}))
+                from .uwezo_demo import demo_available
+                return self.send(dict(external_demo_available=demo_available(),token=self.server.dashboard.token,workspace=self.server.dashboard.storage_label,fields={k:dict(label=v[0],min=v[1],max=v[2]) for k,v in FIELDS.items()}))
             if self.path=='/api/cohorts':
                 with self.server.dashboard.connect() as c:
                     rows=c.execute('SELECT id,created,basis,demo FROM cohorts ORDER BY created DESC').fetchall()

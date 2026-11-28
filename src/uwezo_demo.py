@@ -1,5 +1,6 @@
 """Prepare and inspect a small Uwezo compatibility demonstration, without prediction."""
 import argparse
+import os
 import hashlib
 import io
 import json
@@ -11,6 +12,10 @@ from .data_intake import inspect_source, read_source
 
 ROOT=Path(__file__).resolve().parents[1]
 DEMO_DIR=ROOT/'data/processed/uwezo_demo'
+
+def demo_available():
+    return os.environ.get('ELIMU_ENABLE_EXTERNAL_DEMO') == '1' and all((DEMO_DIR/name).is_file() for name in ('Uwezo_TZ2017_demo.csv','profile.json'))
+
 
 def prepare(archive, destination=DEMO_DIR):
     archive=Path(archive);destination=Path(destination)

@@ -40,7 +40,14 @@ def read_source(text):
     if not isinstance(text,str) or len(text.encode('utf-8'))>7_000_000:
         raise ValueError('Choose a CSV smaller than 7 MB.')
     text=text.lstrip('\ufeff')
-    header=next(csv.reader(io.StringIO(text)),[])
+    try:
+        reader=csv.reader(io.StringIO(text),strict=True)
+        header=next(reader,[])
+        for count,row in enumerate(reader,1):
+            if len(row)!=len(header):raise ValueError(f'CSV line {reader.line_num} has {len(row)} cells; expected {len(header)}. Export a consistent table.')
+            if count>10000:raise ValueError('Upload between 1 and 10,000 children.')
+    except csv.Error as error:
+        raise ValueError('Malformed CSV quoting or an oversized cell. Export a clean CSV table.') from error
     if not header or any(not h.strip() for h in header):raise ValueError('Every column needs a nonblank header.')
     if len(set(header))!=len(header):raise ValueError('Duplicate column headers must be corrected first.')
     if len(header)>1000:raise ValueError('Dataset exceeds 1,000 columns. Prepare a subset first.')
@@ -61,6 +68,7 @@ def harmonize(text,mapping,travel='round_trip_minutes'):
     from .dashboard import validate_csv
     frame=read_source(text)
     if not isinstance(mapping,dict) or set(mapping)!=set(IDENTIFIERS+CORE):raise ValueError('Map every expected field or explicitly mark an optional predictor unavailable.')
+    if any(not isinstance(v,str) for v in mapping.values()):raise ValueError('Every mapping must be a source column name or an empty string.')
     sources=[v for v in mapping.values() if v]
     if len(set(sources))!=len(sources):raise ValueError('One source column cannot supply multiple model fields.')
     if any(v not in frame for v in sources):raise ValueError('A mapped source column is no longer present.')
@@ -89,7 +97,7 @@ def harmonize(text,mapping,travel='round_trip_minutes'):
                source_rows=len(frame),source_sha256=source_digest)
     return checked,audit
 
-def quality_report(frame,artifact,basis):
+def quality_report(frame,artifact,basis,audit=None):
     from .dashboard import FIELDS
     if basis not in ('2009_10','2013_14'):raise ValueError('Declare the spending price basis before checking data.')
     medians=artifact['pipeline'].named_steps['fill'].statistics_
@@ -101,6 +109,10 @@ def quality_report(frame,artifact,basis):
     heavy=int(missing.sum(axis=1).ge(7).sum())
     if heavy:warnings.append(f'{heavy} children have at least half of the 14 predictors missing. Their ranking depends heavily on median filling.')
     if len(frame)<5:warnings.append('Fewer than five children: the fixed floor(20% × size) policy selects no priority alerts.')
+    if audit and audit.get('generated_identifiers'):
+        warnings.append('Upload-only IDs generated for: '+', '.join(audit['generated_identifiers'])+'. These are record labels, not recovered identities. Keep this file and row order for consistent labels; changed uploads are not linked automatically.')
+        if 'FPrimary' in audit['generated_identifiers']:
+            warnings.append('Household membership is unknown. Generated group labels do not indicate that children belong to different households.')
     return dict(rows=len(frame),predictors=14,missing_cells=int(missing.sum().sum()),missing_children=int(missing.any(axis=1).sum()),
                 completeness=float(1-missing.to_numpy().mean()),alerts=int(len(frame)*.2),fields=fields,warnings=warnings,
                 spending_divisor=174/107.5 if basis=='2013_14' else 1,
@@ -109,13 +121,9 @@ def quality_report(frame,artifact,basis):
 def prepare_upload(data,artifact):
     frame,audit=harmonize(data['csv'],data['mapping'],data.get('travel','round_trip_minutes'))
     basis=data.get('basis','')
-    if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum().sum()==0:
-        raise ValueError('Only age and sex are available. Use the Uwezo compatibility demo on Upload & check; supply substantive predictors before scoring.')
-    quality=quality_report(frame,artifact,basis)
-    if audit['generated_identifiers']:
-        quality['warnings'].append('Upload-only IDs generated for: '+', '.join(audit['generated_identifiers'])+'. These are record labels, not recovered identities. Keep this file and row order for consistent labels; changed uploads are not linked automatically.')
-    if 'FPrimary' in audit['generated_identifiers']:
-        quality['warnings'].append('Household membership is unknown. Generated group labels do not indicate that children belong to different households.')
+    if frame[[c for c in CORE if c not in ('age','sex')]].notna().sum(axis=1).eq(0).any():
+        raise ValueError('Only age and sex are available for one or more records. Supply substantive predictors for every child before scoring.')
+    quality=quality_report(frame,artifact,basis,audit)
     audit['basis']=basis
     audit['quality']=quality
     digest=hashlib.sha256((frame.to_csv(index=False)+json.dumps(audit,sort_keys=True)).encode()).hexdigest()

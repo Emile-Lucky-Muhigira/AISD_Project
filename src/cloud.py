@@ -49,7 +49,8 @@ def create_app(dashboard=None):
 
     @app.get('/api/config')
     def config():
-        return jsonify(token=dashboard.token, workspace='Hosted shared workspace', fields={k:dict(label=v[0], min=v[1], max=v[2]) for k,v in FIELDS.items()})
+        from .uwezo_demo import demo_available
+        return jsonify(external_demo_available=demo_available(),token=dashboard.token, workspace='Hosted shared workspace', fields={k:dict(label=v[0], min=v[1], max=v[2]) for k,v in FIELDS.items()})
 
     @app.get('/api/cohorts')
     def cohorts():
@@ -76,12 +77,14 @@ def create_app(dashboard=None):
 
     @app.get('/api/uwezo-demo')
     def uwezo_demo():
-        from .uwezo_demo import load_demo
+        from .uwezo_demo import load_demo, demo_available
+        if not demo_available():return jsonify(error='Optional external demonstration is disabled.'),404
         return jsonify(load_demo())
 
     @app.get('/uwezo-demo.csv')
     def uwezo_csv():
-        from .uwezo_demo import DEMO_DIR
+        from .uwezo_demo import DEMO_DIR, demo_available
+        if not demo_available():return jsonify(error='Optional external demonstration is disabled.'),404
         return csv_response((DEMO_DIR/'Uwezo_TZ2017_demo.csv').read_text(encoding='utf-8'), 'Uwezo_TZ2017_demo.csv')
 
     @app.get('/processing.json')

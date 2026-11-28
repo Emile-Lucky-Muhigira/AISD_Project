@@ -1,12 +1,26 @@
 import unittest
 import tempfile
+import json
+from unittest.mock import patch
 from pathlib import Path
-from src.uwezo_demo import load_demo,compatibility,DEMO_DIR
+from src.uwezo_demo import load_demo,compatibility,demo_available
 from src.data_intake import prepare_upload,inspect_source,harmonize
-from src.dashboard import Dashboard
+from src.dashboard import Dashboard, synthetic_demo
 
 class UwezoDemoTests(unittest.TestCase):
-    def test_real_demo_has_only_verified_inputs_and_no_predictions(self):
+    def setUp(self):
+        directory=tempfile.TemporaryDirectory();self.addCleanup(directory.cleanup)
+        self.demo_dir=Path(directory.name)
+        frame=synthetic_demo()[['FPrimary','hhmid','age','sex']].rename(columns={'FPrimary':'household_id','hhmid':'child_id','age':'student_age','sex':'gender'})
+        frame.to_csv(self.demo_dir/'Uwezo_TZ2017_demo.csv',index=False)
+        (self.demo_dir/'profile.json').write_text(json.dumps({'dataset':'Fictional compatibility fixture'}),encoding='utf-8')
+        patcher=patch('src.uwezo_demo.DEMO_DIR',self.demo_dir);patcher.start();self.addCleanup(patcher.stop)
+
+    def test_external_demo_requires_explicit_enablement(self):
+        with patch.dict('os.environ',{'ELIMU_ENABLE_EXTERNAL_DEMO':'0'}):self.assertFalse(demo_available())
+        with patch.dict('os.environ',{'ELIMU_ENABLE_EXTERNAL_DEMO':'1'}):self.assertTrue(demo_available())
+
+    def test_fictional_fixture_has_only_verified_inputs_and_no_predictions(self):
         result=load_demo()
         self.assertEqual(result['report']['rows'],60)
         self.assertEqual(result['report']['basic_inputs_checked'],2)
@@ -16,7 +30,7 @@ class UwezoDemoTests(unittest.TestCase):
         self.assertEqual(result['report']['issues'],[])
 
     def test_age_sex_only_blocked_for_both_scoring_paths(self):
-        text=(DEMO_DIR/'Uwezo_TZ2017_demo.csv').read_text(encoding='utf-8')
+        text=(self.demo_dir/'Uwezo_TZ2017_demo.csv').read_text(encoding='utf-8')
         mapping=inspect_source(text)['suggestions']
         frame,_=harmonize(text,mapping)
         with tempfile.TemporaryDirectory() as d:

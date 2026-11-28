@@ -35,6 +35,8 @@ class DataIntakeTests(unittest.TestCase):
     def test_nonmatching_codes_and_duplicate_mappings_rejected(self):
         for frame in (self.frame.assign(sex='unknown'),self.frame.assign(age='ten'),self.frame.assign(age=np.nan),self.frame.assign(age=19)):
             with self.assertRaises(ValueError):harmonize(frame.to_csv(index=False),self.mapping)
+        with self.assertRaisesRegex(ValueError,'source column name'):
+            harmonize(self.frame.to_csv(index=False),{**self.mapping,'age':['age']})
         mapping={**self.mapping,'hhmid':'FPrimary'}
         with self.assertRaisesRegex(ValueError,'multiple'):harmonize(self.frame.to_csv(index=False),mapping)
         with self.assertRaises(ValueError):harmonize(self.frame.to_csv(index=False),self.mapping,'unknown')
@@ -82,6 +84,9 @@ class DataIntakeTests(unittest.TestCase):
             app=Dashboard(database=Path(d)/'generated.db')
             _,audit,preview=prepare_upload(dict(csv=source,mapping=mapping,basis='2009_10'),app.artifact)
             self.assertTrue(any('Household membership is unknown' in w for w in preview['quality']['warnings']))
+            saved=app.create(aligned,'2009_10',metadata=audit)
+            reopened=Dashboard(database=app.db).cohort(saved['id'])
+            self.assertEqual(reopened['quality']['warnings'],preview['quality']['warnings'])
 
     def test_one_missing_identifier_preserves_supplied_households(self):
         source=self.frame.drop(columns='hhmid').to_csv(index=False)
@@ -95,6 +100,21 @@ class DataIntakeTests(unittest.TestCase):
             harmonize(self.frame.to_csv(index=False),{**self.mapping,'age':''})
         source=self.frame.rename(columns={'age':'age_in_years'}).to_csv(index=False)
         self.assertEqual(inspect_source(source)['suggestions']['age'],'age_in_years')
+
+    def test_malformed_csv_cannot_shift_child_fields(self):
+        for source in ['age,sex\nextra,10,1\n','age,sex\n10\n','age,sex\n"10,1\n']:
+            for reader in (inspect_source,validate_csv):
+                with self.assertRaises(ValueError):reader(source)
+
+    def test_mixed_cohort_with_demographics_only_row_is_rejected(self):
+        frame=self.frame.copy()
+        frame.loc[0,[c for c in CORE if c not in ('age','sex')]]=np.nan
+        with tempfile.TemporaryDirectory() as d:
+            app=Dashboard(database=Path(d)/'mixed.db')
+            with self.assertRaisesRegex(ValueError,'Only age and sex'):
+                prepare_upload(dict(csv=frame.to_csv(index=False),mapping=self.mapping,basis='2009_10'),app.artifact)
+            with self.assertRaisesRegex(ValueError,'Age and sex alone'):app.create(frame,'2009_10')
+            with app.connect() as c:self.assertEqual(c.execute('SELECT COUNT(*) FROM cohorts').fetchone()[0],0)
 
     def test_tied_display_rank_matches_selected_allocation(self):
         with tempfile.TemporaryDirectory() as d:
