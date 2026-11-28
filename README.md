@@ -246,7 +246,7 @@ Verification: all 116 automated tests and the project dependency check pass. Bro
 
 ### Guided data intake and processing transparency
 
-The upload page inspects CSV headers, suggests deterministic aliases, and asks users to confirm field meanings, category codes, reference periods and units. Required IDs and age must be mapped. Optional absent predictors can be explicitly marked unavailable; all-column and high-missingness warnings appear before scoring. Names are suggestions only: the app does not infer semantic compatibility or learn a replacement model from an upload.
+The upload page inspects CSV headers, suggests deterministic aliases, and asks users to confirm field meanings, category codes, reference periods and units. Age must be mapped to an observed source column. If source IDs are unavailable, the app can generate upload-only record labels, with their origin documented. Optional absent predictors can be explicitly marked unavailable; all-column and high-missingness warnings appear before scoring. Names are suggestions only: the app does not infer semantic compatibility or learn a replacement model from an upload.
 
 The review step shows missing-cell counts, fitted development medians, spending conversion, travel conversion and the planned 20% review allocation. Supported text labels are translated explicitly; numeric category codes are not guessed. Travel supports one-way/round-trip minutes or hours. Spending must be Ghana cedis at the declared 2009/10 or nominal 2013/14 basis. Other currencies, years, education classifications and asset inventories require justified harmonization outside the app.
 
@@ -254,21 +254,15 @@ Previewing does not persist a cohort. Confirmed scoring recomputes checks and re
 
 Cloud deployment uses the authenticated `src.cloud:create_app()` entry point with one Gunicorn worker and a single instance. All authenticated users share this evaluation workspace; separate user workspaces are not implemented. The sidebar reflects hosted versus local storage. See `DEPLOYMENT.md` for setup and the verified double-quoted factory command. Build the upload package with `python -m src.package_deployment`; it writes `deployment/ElimuSentry.zip` inside the project folder and excludes survey tables, review databases and secrets. The fitted artifact remains local and is included only in the deployment archive.
 
-The current regression suite passes 143 automated tests. Earlier local browser and Docker checks are recorded in `phase2_implementation/ui_validation.json`. The enhanced app was deployed to Azure on 2026-11-28. Live browser checks reached column mapping for Nigeria Excel (1,972 records), Rwanda SPSS (8,310 records), and the Uwezo Tanzania school CSV (1,680 school records). Oversized members and unsupported nested archives remain blocked. These checks establish import behavior, not predictive validity in another population; large uploads were slow in the test session. Deployment evidence and exact scope are recorded in `phase2_implementation/azure_validation.json`.
+The current regression suite passes 143 automated tests. The app is deployed on Azure; the research model and reported results remain based on the Ghana panel dataset.
 
 ### File-picker alternatives
 
 The upload page supports dragging one CSV into the drop area, pasting CSV text, and loading the synthetic example directly without downloading or opening a Windows file picker. The optional native picker no longer requests a custom MIME filter; CSV extensions and size limits are checked after selection. All intake paths use the existing server-side schema checks. These alternatives avoid a hanging Windows Open dialog; they do not repair Edge or Windows shell components. Direct example loading and pasted CSV were verified in the browser; native operating-system drag-and-drop remains a manual acceptance check.
 
-### Direct Uwezo compatibility demonstration
-
-On Upload & check, select **Use Uwezo compatibility demo directly**. It loads the locally prepared 60-record, pseudonymized Uwezo sample without a file picker, download or manual currency selection. The screen shows age/sex mappings and missing substantive fields, explicitly withholding predictions and saving no cohort. Both mapped and direct scoring paths reject demographics-only inputs; previously saved demographics-only assessments return a withheld state rather than a priority list. Ghana model fitting and result files remain unchanged.
-
-Prepare this private deployment asset with `python -m src.uwezo_demo --input PATH_TO_UWEZO_ZIP`. The resulting CSV and profile stay under ignored `data/processed/uwezo_demo/`; the Azure ZIP and Docker image include them for the authenticated demonstration. Source survey files, original IDs and raw outcomes are excluded. This real-data compatibility demonstration is distinct from the fictional synthetic scoring example.
-
 ### ZIP dataset upload
 
-Choose or drop a ZIP smaller than 7 MB. The app lists CSV members and asks which table to inspect; it does not merge tables or convert Excel, Stata, SPSS or PDF files. Selected CSVs must remain below 7 MB uncompressed and pass the existing 10,000-row/schema checks. UTF-8 (including BOM), BOM-marked UTF-16 and Windows-1252 CSV text are decoded before validation.
+Choose or drop a ZIP smaller than 7 MB. The app lists supported files and asks which file and table to inspect; it does not merge tables automatically. Selected files must remain below 7 MB uncompressed and extracted tables must pass the existing 10,000-row/schema checks. UTF-8 (including BOM), BOM-marked UTF-16 and Windows-1252 CSV text are decoded before validation.
 
 Archive contents are read in memory without filesystem extraction. Limits include 200 archive entries, 100 MB total expanded size and a 200:1 selected-member compression ratio. Unsafe paths, duplicate names, symbolic links, encrypted files and malformed archives are rejected. Normal authentication, review-token and model-compatibility checks remain in place. ZIP support changes file intake only, not the model or validation claims.
 
