@@ -126,11 +126,22 @@
       "scope": "Sequential warm confirm-and-assess click to visible overview; includes browser automation, network, validation, model scoring, persistence and rendering. Not isolated server compute or a load test."
     },
     "deployment": {
-      "id": "a85d7627-76bc-4453-82ad-8a30ee36f5c0",
-      "tag": "upload-25mb",
-      "package_sha256": "aed25fc53992446822229004734977d97f663936b2c4db0bdc0f85e9e70e80a5",
+      "id": "1249c567-6948-48bc-9519-0b28b9be55b0",
+      "tag": "4dcacf1c",
+      "code_commit": "4dcacf1c38b8e21ffb85b050f0b155f01629d9fb",
+      "package_sha256": "6c009c7d61f47184b1992be37622e04142b5e1558011567518a8e11778bb8d4a",
       "status": "Deployment Successful",
-      "deployed_source_base": "4e57e5f77ffdfc22c9b02f2b88940f68e6cef5da plus upload-limit changes"
+      "final_health": {
+        "model_loaded": true,
+        "status": "ok"
+      },
+      "final_live_checks": [
+        "25 MB upload allowance displayed",
+        "Precision 20.55%, recall 39.47%, F1 27.03% unchanged",
+        "Fictional review note and Reviewed status survive final deployment"
+      ],
+      "worker_boot_utc": "2026-11-28T14:17:48Z",
+      "receipt_scope": "Subsequent receipt/documentation commit does not change deployed code or the package."
     },
     "exports": {
       "review_csv": "Downloaded and parsed: 60 fictional rows; seven expected headers; persisted verification note present",
@@ -183,6 +194,20 @@
       "ui/style.css": "765acbf96771813940680279857dbf751091b72eb1da0a63a91087c9adb3f206",
       "requirements-cloud.txt": "3e7d51a1ebd44542fa231b6b97f99cf293e2cdfcdfc6c96aca70e19b47953083",
       "requirements-dashboard.txt": "a0a01306d959dbee68e539c2e09dda8ece924c9f53893d02b01658a87cf75c88"
+    },
+    "previous_upload_release": {
+      "id": "a85d7627-76bc-4453-82ad-8a30ee36f5c0",
+      "tag": "upload-25mb",
+      "package_sha256": "aed25fc53992446822229004734977d97f663936b2c4db0bdc0f85e9e70e80a5",
+      "status": "Deployment Successful",
+      "deployed_source_base": "4e57e5f77ffdfc22c9b02f2b88940f68e6cef5da plus upload-limit changes"
+    },
+    "report_check": {
+      "pages": 16,
+      "cloud_section_page": 12,
+      "rendered_pages": 16,
+      "visual_review": "Full montage and cloud page checked; IEEE style and original filename retained",
+      "pdf_sha256": "c755389d09f941b830cf70314eb4c13220a74e877c380037fbdbdfa6d936cb09"
     }
   }
 }
