@@ -5,6 +5,14 @@
 
 **Selected model:** 14-input regularized logistic regression without region identifiers or explicit missingness flags. On the retrospective household-disjoint primary cohort: precision **20.55%**, recall **39.47%**, F1 **27.03%**, AP **0.214** at 146 alerts. Final specification choice uses temporal comparisons; independent confirmation is still needed.
 
+## Live evaluation
+
+[Open ElimuSentry](https://elimusentry-emile-g4gpeherephabefh.southafricanorth-01.azurewebsites.net/) (credentials shared privately). The app uses the saved Ghana model; uploading data does not retrain it. Files up to 25 MB and 10,000 records are supported, subject to schema, age and compatibility checks.
+
+On 28 November 2026, 20 sequential warm health requests measured 102.1 ms median / 106.3 ms p95. Five browser scoring workflows for 60 fictional children measured 1.60 s median / 1.71 s nearest-rank p95, including automation, network, validation, scoring, persistence and rendering. This small sequential sample is not a load test or isolated inference timing. A portal-confirmed restart preserved a fictional review note; healthy response was observed 33.1 s after the request, an upper-bound observation rather than an exact cold-start measurement.
+
+Microsoft's regional retail API lists South Africa North Linux B1 at USD 0.0243/hour (about USD 17.74 for 730 hours), as checked on 28 November 2026. This is an estimate, not an invoice; student credit is consumed and ancillary charges are excluded. [Regional pricing source](https://prices.azure.com/api/retail/prices), [cost guidance](https://learn.microsoft.com/azure/app-service/overview-manage-costs). See [deployment verification](DEPLOYMENT.md) and [evaluation evidence](phase2_implementation/evaluation_validation.json).
+
 ## 1. Problem Statement
 
 School dropout in Sub-Saharan Africa is a gradual process: absences accumulate and learning falls behind before a child finally leaves school. Most regional dropout models are trained on one-visit household surveys (e.g., DHS, MICS) that record only whether a child is *already* out of school, so they can describe risk but cannot warn in time to act.
@@ -240,9 +248,9 @@ Aggregate outputs: `selected_model_subgroups.csv`, `selected_model_comparators.c
 
 For a minimal dashboard installation, create a new virtual environment and install `requirements-dashboard.txt`; full research reproduction uses `requirements.txt`. A clean Python 3.11 environment with the minimal requirements passed dependency checks, all dashboard HTTP/persistence/export tests and loading the saved selected model on 60 synthetic rows (12 alerts). The synthetic file is provided as `examples/synthetic_children.csv`, also downloadable from the UI. Model artifact generation still needs the source survey tables and full research environment. The minimal file pins direct runtime dependencies; installation resolves their transitive dependencies. Dated verification records distinguish this smoke test from a clean rebuild of every research notebook.
 
-Deployment, containerization and cloud profiling remain deferred. Independent unseen outcomes, larger effective event counts, unresolved attrition and validated intervention benefit remain data/research requirements. A new partition of previously explored data does not fulfill them.
+The authenticated Azure evaluation endpoint is live, Docker has been verified locally, and dated cloud timing/cost evidence is recorded in `phase2_implementation/evaluation_validation.json`. Independent unseen outcomes, larger effective event counts, unresolved attrition and validated intervention benefit remain data/research requirements. A new partition of previously explored data does not fulfill them.
 
-Verification: all 116 automated tests and the project dependency check pass. Browser verification confirms synthetic scoring and the review queue; the browser download-event check could not complete. CSV attachment content, filters, formula escaping and persistence pass automated HTTP tests. See `phase2_implementation/evaluation_validation.json` for execution scope.
+Current verification: 150 automated tests pass. Live fictional scoring, CSV/processing-record downloads, HTTP-to-HTTPS redirection, anonymous rejection and review persistence after a portal-confirmed restart are verified. See `phase2_implementation/evaluation_validation.json` for dated execution scope; these checks do not rerun every research notebook.
 
 ### Guided data intake and processing transparency
 
@@ -254,7 +262,7 @@ Previewing does not persist a cohort. Confirmed scoring recomputes checks and re
 
 Cloud deployment uses the authenticated `src.cloud:create_app()` entry point with one Gunicorn worker and a single instance. All authenticated users share this evaluation workspace; separate user workspaces are not implemented. The sidebar reflects hosted versus local storage. See `DEPLOYMENT.md` for setup and the verified double-quoted factory command. Build the upload package with `python -m src.package_deployment`; it writes `deployment/ElimuSentry.zip` inside the project folder and excludes survey tables, review databases and secrets. The fitted artifact remains local and is included only in the deployment archive. Standard packages and Docker builds exclude external survey demonstrations; the hosted demonstration uses fictional records scored by the Ghana-trained model.
 
-The current regression suite passes 147 automated tests. The app is deployed on Azure; the research model and reported results remain based on the Ghana panel dataset.
+The current regression suite passes 150 automated tests. The app is deployed on Azure; the research model and reported results remain based on the Ghana panel dataset.
 
 ### File-picker alternatives
 
@@ -262,7 +270,7 @@ The upload page supports dragging one CSV into the drop area, pasting CSV text, 
 
 ### ZIP dataset upload
 
-Choose or drop a ZIP smaller than 7 MB. The app lists supported files and asks which file and table to inspect; it does not merge tables automatically. Selected files must remain below 7 MB uncompressed and extracted tables must pass the existing 10,000-row/schema checks. UTF-8 (including BOM), BOM-marked UTF-16 and Windows-1252 CSV text are decoded before validation.
+Choose or drop a ZIP smaller than 25 MB. The app lists supported files and asks which file and table to inspect; it does not merge tables automatically. Selected files must remain below 25 MB uncompressed and extracted tables must pass the existing 10,000-row/schema checks. UTF-8 (including BOM), BOM-marked UTF-16 and Windows-1252 CSV text are decoded before validation.
 
 Archive contents are read in memory without filesystem extraction. Limits include 200 archive entries, 100 MB total expanded size and a 200:1 selected-member compression ratio. Unsafe paths, duplicate names, symbolic links, encrypted files and malformed archives are rejected. Normal authentication, review-token and model-compatibility checks remain in place. ZIP support changes file intake only, not the model or validation claims.
 
@@ -270,6 +278,6 @@ Archive contents are read in memory without filesystem extraction. Limits includ
 
 The uploader accepts CSV, XLSX, XLS, SAV, DTA, PDF and DOCX directly, and supported files inside a ZIP. Choose a sheet/table, review the extracted sample, then confirm mappings and units. Excel uses first-row headers; formulas are not recalculated. SPSS/Stata retain numeric value codes for explicit mapping. PDF supports detected text tables only (no OCR); Word supports structured tables only. Narrative text, scanned pages, questionnaires and summary tables do not become individual child records automatically.
 
-Limits remain 7 MB per file/selected archive member and 10,000 records. All input tables allow up to 1,000 columns; Excel/Word allow up to 50 sheets/tables, and PDF up to 20 pages/50 detected tables. Office ZIP expansion is bounded to 100 MB and 2,000 entries. SPSS parsing uses a private temporary file removed after reading. Other supported document readers use in-memory input. Compatibility and model-input safeguards still apply; accepting a format is not validation of its data for the Ghana model.
+Limits remain 25 MB per file/selected archive member and 10,000 records. All input tables allow up to 1,000 columns; Excel/Word allow up to 50 sheets/tables, and PDF up to 20 pages/50 detected tables. Office ZIP expansion is bounded to 100 MB and 2,000 entries. SPSS parsing uses a private temporary file removed after reading. Other supported document readers use in-memory input. Compatibility and model-input safeguards still apply; accepting a format is not validation of its data for the Ghana model.
 
 If source household or child IDs are unavailable, leave those mappings on **Generate upload-only record IDs**. The importer assigns deterministic labels from the upload content and row number, records their origin, and warns that household membership and identity across changed uploads remain unknown. Existing mapped IDs are preserved and validated. Age must still be mapped to observed completed years; it is never generated or imputed.

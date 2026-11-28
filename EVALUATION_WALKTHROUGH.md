@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-The selected compact logistic model is a retrospective research result. Cloud deployment is deferred. The local dashboard supports review and does not establish operational effectiveness. No field pilot or dropout-prevention benefit has been demonstrated.
+The selected compact logistic model is a retrospective research result. The authenticated Azure evaluation endpoint is live; see `DEPLOYMENT.md` and the current cloud evidence in `phase2_implementation/evaluation_validation.json`. The local dashboard supports review and does not establish operational effectiveness. No field pilot or dropout-prevention benefit has been demonstrated.
 
 ## Start the local demonstration
 
@@ -32,7 +32,7 @@ Open http://127.0.0.1:8765. Use `--port 8766` if the first port is occupied. Kee
 - **Model evaluation:** `selected_model_metrics.csv`, `selected_model_comparators.csv`, `selected_model_capacity.csv`, `selected_model_calibration_groups.csv` and `selected_model_probability_summary.csv` in `phase2_implementation`. Alternatives in the new audit share the same 1,049 development records and fold definitions. They are descriptive comparators, not a new selection search.
 - **Errors and robustness:** `selected_model_subgroups.csv`, `selected_model_stress.csv`, `figures/fig_selected_model_audit.png`, and prior regional/attrition experiments. Subgroups inherit global alerts. Small groups have explicit flags and suppressed bootstrap intervals. Do not independently allocate 20% within a subgroup and present it as the global policy.
 - **Reproducibility:** `README.md`, `requirements.txt`, `requirements-dashboard.txt`, dated execution records, tests, source fingerprints, synthetic CSV and launcher. Historical comprehensive notebook execution and selected-model execution are separate. Do not say every notebook/search was freshly rerun.
-- **Deployment:** deferred. No live cloud URL, container, cloud latency or cloud cost results are claimed. The local review token is CSRF protection, not user authentication. Local SQLite records must not be published or exposed as a multi-user service.
+- **Deployment:** live authenticated Azure Linux B1 evaluation app; Docker verified separately. Open the live URL from README; demonstrate fictional scoring, schema checks, exports and saved reviews. Timing, restart persistence and regional cost estimates are recorded in `phase2_implementation/evaluation_validation.json`. Basic authentication and the review token serve different purposes. All authenticated users share one workspace; this is not institutional multi-user isolation.
 
 ## Questions and concise answers
 
@@ -50,7 +50,7 @@ Open http://127.0.0.1:8765. Use `--port 8766` if the first port is occupied. Kee
 
 **What does calibration show?** Primary scores occupy a narrow interval and their mean exceeds observed prevalence. Rank-group calibration is descriptive and uncertain; a low coarse-bin error does not establish accurate individual probabilities. No new calibrator is fitted on the later cohort.
 
-**What remains unresolved?** Independent evaluation; enough independent events for informative comparisons; unobserved attrition; validated calibration and support effectiveness; deployment. More than 1,000 explored fits cannot be undone by a new random split.
+**What remains unresolved?** Independent evaluation; enough independent events for informative comparisons; unobserved attrition; validated calibration and support effectiveness. More than 1,000 explored fits cannot be undone by a new random split.
 
 ## Reproduce the aggregate audit
 

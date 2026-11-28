@@ -1,4 +1,5 @@
 """Password-protected, single-instance evaluation service for Azure App Service."""
+from .intake_limits import MAX_REQUEST_BYTES
 import base64
 import hmac
 import os
@@ -15,7 +16,7 @@ def create_app(dashboard=None):
         raise RuntimeError('Set ELIMU_PASSWORD to a random secret of at least 20 characters.')
     dashboard = dashboard or Dashboard(database=os.environ.get('ELIMU_DATABASE', '/home/elimusentry/dashboard.sqlite3'))
     app = Flask(__name__, static_folder=None)
-    app.config['MAX_CONTENT_LENGTH'] = 8_000_000
+    app.config['MAX_CONTENT_LENGTH'] = MAX_REQUEST_BYTES
 
     @app.before_request
     def authorize():
@@ -139,7 +140,7 @@ def create_app(dashboard=None):
 
     @app.errorhandler(413)
     def too_large(error):
-        return jsonify(error='Request exceeds the 8 MB server limit. Choose a file smaller than 7 MB.'),413
+        return jsonify(error='Request exceeds the 151 MB server request limit. Choose a file smaller than 25 MB.'),413
 
     @app.errorhandler(ValueError)
     @app.errorhandler(KeyError)

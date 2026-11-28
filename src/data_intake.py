@@ -1,4 +1,5 @@
 """Explicit, deterministic schema harmonization; never learns from uploaded outcomes."""
+from .intake_limits import MAX_FILE_BYTES
 import csv
 import hashlib
 import io
@@ -37,8 +38,8 @@ def normalize(text):
     return re.sub(r'[^a-z0-9]', '', str(text).casefold())
 
 def read_source(text):
-    if not isinstance(text,str) or len(text.encode('utf-8'))>7_000_000:
-        raise ValueError('Choose a CSV smaller than 7 MB.')
+    if not isinstance(text,str) or len(text.encode('utf-8'))>MAX_FILE_BYTES:
+        raise ValueError('Choose a CSV smaller than 25 MB.')
     text=text.lstrip('\ufeff')
     try:
         reader=csv.reader(io.StringIO(text),strict=True)

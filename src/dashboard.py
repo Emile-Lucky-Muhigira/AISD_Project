@@ -1,4 +1,5 @@
 """Local educator review dashboard. Run: python -m src.dashboard."""
+from .intake_limits import MAX_REQUEST_BYTES
 import argparse
 from contextlib import contextmanager
 import csv
@@ -250,8 +251,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get('X-Review-Token') != self.server.dashboard.token:
                 return self.send(dict(error='Reload this page to reconnect.'),403)
             length=int(self.headers.get('Content-Length','0'))
-            if not 0 < length <= 8_000_000:
-                return self.send(dict(error='Request must be smaller than 8 MB.'),413)
+            if not 0 < length <= MAX_REQUEST_BYTES:
+                return self.send(dict(error='Request exceeds the server limit. Choose a file up to 25 MB.'),413)
             if urlsplit(self.path).path=='/api/archive':
                 from .archive_intake import inspect_archive
                 member=parse_qs(urlsplit(self.path).query).get('member',[None])[0]

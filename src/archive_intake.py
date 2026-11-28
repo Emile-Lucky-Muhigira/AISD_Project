@@ -1,16 +1,17 @@
 """Bounded ZIP reading for table-file selection; no files are extracted to disk."""
+from .intake_limits import MAX_FILE_BYTES
 import io
 import stat
 import zipfile
 from pathlib import PurePosixPath
 
-MAX_UPLOAD=7_000_000
+MAX_UPLOAD=MAX_FILE_BYTES
 MAX_EXPANDED=100_000_000
 MAX_MEMBERS=200
 
 def inspect_archive(content, member=None, table=None):
     if not isinstance(content,bytes) or not 0<len(content)<=MAX_UPLOAD:
-        raise ValueError('Choose a ZIP smaller than 7 MB.')
+        raise ValueError('Choose a ZIP smaller than 25 MB.')
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             entries=archive.infolist()
@@ -29,7 +30,7 @@ def inspect_archive(content, member=None, table=None):
                 if entry.is_dir() or PurePosixPath(name).suffix.lower() not in {'.csv','.xlsx','.xls','.sav','.dta','.pdf','.docx'} or '__MACOSX' in path.parts:continue
                 allowed=0<entry.file_size<=MAX_UPLOAD and entry.file_size<=max(entry.compress_size,1)*200
                 candidates.append(dict(name=name,bytes=entry.file_size,available=allowed,
-                    reason='' if allowed else 'Empty, larger than 7 MB uncompressed, or excessive compression. Prepare a smaller file.'))
+                    reason='' if allowed else 'Empty, larger than 25 MB uncompressed, or excessive compression. Prepare a smaller file.'))
             if not candidates:raise ValueError('No supported table files found. Supported: CSV, XLSX, XLS, SAV, DTA, PDF and DOCX.')
             if member is None:return dict(files=candidates,note='Choose one data file. Child, household and school tables are not merged automatically.')
             selected=next((e for e in candidates if e['name']==member),None)
@@ -37,7 +38,7 @@ def inspect_archive(content, member=None, table=None):
             if not selected['available']:raise ValueError(selected['reason'])
             with archive.open(member) as stream:
                 raw=stream.read(MAX_UPLOAD+1)
-            if len(raw)>MAX_UPLOAD:raise ValueError('The selected file is larger than 7 MB.')
+            if len(raw)>MAX_UPLOAD:raise ValueError('The selected file is larger than 25 MB.')
             if PurePosixPath(member).suffix.lower()!='.csv':
                 from .document_intake import inspect_document
                 return inspect_document(raw,member,table)

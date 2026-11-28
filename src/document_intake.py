@@ -1,4 +1,5 @@
 """Explicit table imports. No OCR, formula evaluation, macros or automatic joins."""
+from .intake_limits import MAX_FILE_BYTES
 import csv
 import io
 from pathlib import Path
@@ -26,11 +27,11 @@ def rows_to_csv(rows):
     if any(len(row)!=len(header) for row in rows):raise ValueError('Table rows have inconsistent widths; review merged cells or export a clean CSV.')
     stream=io.StringIO(newline='');writer=csv.writer(stream);writer.writerow(header)
     writer.writerows(rows[1:]);text=stream.getvalue()
-    if len(text.encode('utf-8'))>7_000_000:raise ValueError('Converted CSV exceeds 7 MB. Prepare a smaller table.')
+    if len(text.encode('utf-8'))>MAX_FILE_BYTES:raise ValueError('Converted CSV exceeds 25 MB. Prepare a smaller table.')
     return text
 
 def inspect_document(content,filename,table=None):
-    if not isinstance(content,bytes) or not 0<len(content)<=7_000_000:raise ValueError('Choose a file smaller than 7 MB.')
+    if not isinstance(content,bytes) or not 0<len(content)<=MAX_FILE_BYTES:raise ValueError('Choose a file smaller than 25 MB.')
     extension=Path(filename).suffix.lower()
     if extension not in SUPPORTED-{'.csv'}:raise ValueError('Supported table documents: XLSX, XLS, SAV, DTA, PDF and DOCX.')
     notes=[];tables=[];rows_by_id={}

@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-27",
-  "scope": "Selected-model aggregate audit, local dashboard, report and documentation; selected artifact unchanged. No full benchmark-notebook rerun or deployment.",
+  "date": "2026-11-28",
+  "scope": "Current automated regression checks and authenticated Azure evaluation; historical research execution records remain separate",
   "tests": {
-    "passed": 116,
-    "command": "python -m unittest discover -s tests -v"
+    "passed": 150,
+    "command": "python -m unittest discover -s tests -q"
   },
   "dependency_check": "passed",
   "fresh_minimal_environment": {
@@ -16,32 +16,173 @@
   },
   "browser": {
     "verified": [
-      "Synthetic demo scored 60 fictional children with 12 alerts",
-      "Review queue and filter controls visible"
+      "60 fictional children scored with 12 alerts",
+      "Review note survives portal-confirmed restart",
+      "CSV and processing JSON downloaded and parsed",
+      "25 MB allowance displayed; 8 MB CSV inspection passed"
     ],
-    "unverified": [
-      "Download completion: browser event check stalled despite bounded wait; automated HTTP attachment/export checks passed"
-    ]
+    "unverified": []
   },
-  "deployment": "deferred",
+  "deployment": "live",
   "unresolved": [
     "Independent unseen outcomes",
     "Larger independent evaluation event count",
     "Unmeasured attrition",
     "Validated support effectiveness"
   ],
-  "sha256": {
-    "README.md": "572507d195542ff270ceb1168fc331bfbde9a202a8c3222ee3c79cf16bb078e2",
-    "requirements-dashboard.txt": "f42a83b19d9b577d4d7aaa0c0ae9b15b988c0dfa2fcfd7d9310968c29a2b3160",
-    "EVALUATION_WALKTHROUGH.md": "8b6e1e0653f3c01ee7bb7d9167df833a41f509a5dc7a0c2a3a5b26a8e74f6118",
-    "src/selected_model_audit.py": "9d74b20c8be361d786dcd16240a641bca41c67a493d1db8eea6700278c0d920b",
-    "src/dashboard.py": "c8f4f929ed55438971e7f3d1a60ed155b7a79d2f87b26848f3ea506256a02d95",
-    "src/missingness_diagnostics.py": "6a2d9c40dda0b6165a8b89a5f437dde61b40ada0a0f12250f356cb3b9883a919",
-    "ui/app.js": "019f26ac20c90b0ceb03b3f7242b5403361cbfcacf334280906672590c46a934",
-    "ui/index.html": "2ffbf29b8f16c633aecda64c494f722582a5b840b31924c9fe04b3d3bc54c57c",
-    "ui/style.css": "98b391d5b7b769d4a9a7eb0dded04732a7c0a30ffd04ed0caee09555950d0109",
-    "tests/test_dashboard.py": "704a829d74abf4c093ca94fedf6edc7794b994faaba5e3779a969c588e22cd27",
-    "tests/test_selected_model_audit.py": "81aece05b3e5e35e4127bb20e2bdfa96c03dee0584e4422a74425654f6718d63",
-    "examples/synthetic_children.csv": "5e92b8af81301a42687dd3a98ede74b2bc2ddd0e6ee45d2ccba2d87f377735ec"
+  "historical_verification": {
+    "date": "2026-11-27",
+    "scope": "Selected-model aggregate audit, local dashboard, report and documentation; selected artifact unchanged. No full benchmark-notebook rerun or deployment.",
+    "tests": {
+      "passed": 116,
+      "command": "python -m unittest discover -s tests -v"
+    },
+    "browser": {
+      "verified": [
+        "Synthetic demo scored 60 fictional children with 12 alerts",
+        "Review queue and filter controls visible"
+      ],
+      "unverified": [
+        "Download completion: browser event check stalled despite bounded wait; automated HTTP attachment/export checks passed"
+      ]
+    },
+    "deployment": "deferred"
+  },
+  "cloud": {
+    "date": "2026-11-28",
+    "endpoint": "https://elimusentry-emile-g4gpeherephabefh.southafricanorth-01.azurewebsites.net",
+    "probe_location": "User Windows workstation; client-observed network time, not server compute",
+    "health_warmup": {
+      "model_loaded": true,
+      "status": "ok"
+    },
+    "health_latency": {
+      "n": 20,
+      "milliseconds": [
+        142.6,
+        85.49,
+        85.82,
+        97.75,
+        100.8,
+        101.47,
+        103.03,
+        101.81,
+        102.88,
+        102.12,
+        102.51,
+        102.05,
+        102.18,
+        103.36,
+        102.07,
+        102.46,
+        101.92,
+        102.55,
+        106.3,
+        98.64
+      ],
+      "median_ms": 102.095,
+      "p95_nearest_rank_ms": 106.3,
+      "scope": "Sequential warm public health GET requests; excludes inference"
+    },
+    "anonymous": {
+      "/": 401,
+      "/api/config": 401,
+      "/api/cohorts": 401,
+      "/api/evidence": 401,
+      "/export.csv": 401,
+      "/processing.json": 401,
+      "/demo.csv": 401
+    },
+    "http": {
+      "status": 301,
+      "location": "https://elimusentry-emile-g4gpeherephabefh.southafricanorth-01.azurewebsites.net/"
+    },
+    "restart": {
+      "requested_at": "2026-11-28T14:00:13.275Z",
+      "observations": [
+        {
+          "at": "2026-11-28T14:00:46.412143+00:00",
+          "status": 200,
+          "healthy": true
+        }
+      ],
+      "note": "Portal-triggered restart; timing is observed upper bound, not isolated model cold-start compute",
+      "portal_confirmation": "Successfully restarted web app elimusentry-emile",
+      "healthy_observation_seconds_after_request": 33.137,
+      "persistence": "Passed: latest fictional 60-child cohort, Reviewed status and labelled verification note survive restart"
+    },
+    "scoring_browser_latency": {
+      "n": 5,
+      "rows": 60,
+      "milliseconds": [
+        1590,
+        1710,
+        1638,
+        1600,
+        1552
+      ],
+      "median_ms": 1600,
+      "p95_nearest_rank_ms": 1710,
+      "scope": "Sequential warm confirm-and-assess click to visible overview; includes browser automation, network, validation, model scoring, persistence and rendering. Not isolated server compute or a load test."
+    },
+    "deployment": {
+      "id": "a85d7627-76bc-4453-82ad-8a30ee36f5c0",
+      "tag": "upload-25mb",
+      "package_sha256": "aed25fc53992446822229004734977d97f663936b2c4db0bdc0f85e9e70e80a5",
+      "status": "Deployment Successful",
+      "deployed_source_base": "4e57e5f77ffdfc22c9b02f2b88940f68e6cef5da plus upload-limit changes"
+    },
+    "exports": {
+      "review_csv": "Downloaded and parsed: 60 fictional rows; seven expected headers; persisted verification note present",
+      "processing_json": "Downloaded and parsed: created/provenance/quality; 60 rows; no children key",
+      "private_files_published": false
+    },
+    "checks": {
+      "authenticated_scoring": "Passed: five runs, 60 fictional children and 12 priority places each",
+      "schema_validation": "Invalid ages, duplicate IDs, malformed CSV and outcome input rejection covered by regression suite and prior live audit",
+      "large_upload": "8,040,013-byte CSV reaches mapping with 8,000 rows on deployed service",
+      "review_token": "Missing token rejected in cloud regression tests",
+      "secrets": "Environment configuration only; no secrets included in this evidence"
+    },
+    "hosting_cost": {
+      "source": "https://prices.azure.com/api/retail/prices",
+      "filter": "armRegionName eq 'southafricanorth' and serviceName eq 'Azure App Service' and skuName eq 'B1' and priceType eq 'Consumption'",
+      "product": "Azure App Service Basic Plan - Linux",
+      "region": "southafricanorth",
+      "currency": "USD",
+      "hourly_retail_estimate": 0.0243,
+      "hours_per_estimated_month": 730,
+      "monthly_retail_estimate": 17.739,
+      "as_of": "2026-11-28",
+      "billing_scope": "Single B1 plan; regional retail estimate, not billed usage or guaranteed student-offer price; excludes additional services, taxes and bandwidth. Student credit is consumed; not an inherently free tier."
+    },
+    "limits": [
+      "One instance, one Gunicorn worker/four threads, shared authenticated SQLite workspace; not per-school isolation",
+      "Health timing excludes inference; browser workflow timing includes automation overhead and is not a load test",
+      "Restart readiness observed at 33.137 seconds; no claim of exact outage or isolated cold-start time",
+      "Independent model validation and intervention effectiveness remain unresolved"
+    ],
+    "repeatable_probe": {
+      "command": "python -m src.cloud_verification --samples 20 --output data/processed/cloud_probe.json",
+      "smoke_check_samples": 3,
+      "protected_routes_pass": true,
+      "https_redirect_pass": true,
+      "note": "Standard-library command checked separately; transport differs from the retained requests.Session timing sample."
+    },
+    "model_sha256": "0ae549f5a882ac8f97b508551594fed015b75989bba62769e991afed8ebed46c",
+    "serving_source_sha256": {
+      "src/cloud.py": "0d61ecfdee08e04bc56e0a4487972b9d1da3e6d2034aeee3a08546c6cab79534",
+      "src/dashboard.py": "129238efea679406787a4cba36eca08c1679749142517d3f4188c95751481509",
+      "src/data_intake.py": "acb2026668752cc6f34b812e65b2570050fb08a7e511b3081ffef5b149550e85",
+      "src/document_intake.py": "d8a5c82c432b62e6eba18b4b4286807e1e503d50fe82be9732a890eb77620625",
+      "src/archive_intake.py": "9b26ac798361a469879f8869b6d7e9c4c0b03d8669f14605895df59cd5f345fe",
+      "src/intake_limits.py": "69c8986128a403a58fbc1bbaa24af2885a21f9b7efd3f3b789a229ee13805ae2",
+      "src/selected_model.py": "8e54b2fe7266bf4dc269e88a248f9a0d0b5f5fd64f30bbf7ed489f88568137fb",
+      "ui/app.js": "47b4a8ae4676d43f8f7e8b44633f0555891e38723b935f3086505e291966a18e",
+      "ui/index.html": "26942b3e6f4f708afef794868245575db98bee74a398a9851609cd8f24035d89",
+      "ui/style.css": "765acbf96771813940680279857dbf751091b72eb1da0a63a91087c9adb3f206",
+      "requirements-cloud.txt": "3e7d51a1ebd44542fa231b6b97f99cf293e2cdfcdfc6c96aca70e19b47953083",
+      "requirements-dashboard.txt": "a0a01306d959dbee68e539c2e09dda8ece924c9f53893d02b01658a87cf75c88"
+    }
   }
 }

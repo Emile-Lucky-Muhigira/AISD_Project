@@ -206,7 +206,7 @@ def export_report_section(out):
         if 'statistic' in r:lines.append(f"{r['cohort'].title()} & {r['transform']} & {r['statistic']:.2f} & {r['df']} & {r['p_value']:.2g}"+r' \\')
     lines.extend([r'\bottomrule\end{tabular}\tabnote{All EM fits converge. The independence and distributional limitations preclude a population-level missingness-mechanism claim.}\end{table}',
         r'\subsection{\textbf{Workload and independent evidence}}',
-        r'The 20\% rule is an assumed review capacity, not an estimated staffing limit or a 50\% probability threshold. Cost per contact, burden of a false alert and cost of missing a dropout require stakeholder input; monetary benefits are not estimated. Independent outcomes, larger effective event counts, follow-up tracing and a defined support evaluation remain necessary. The local dashboard is a single-computer research prototype; cloud deployment is deferred. The reproducible walkthrough maps each technical criterion to code, tests and aggregate results.'])
+        r'The 20\% rule is an assumed review capacity, not an estimated staffing limit or a 50\% probability threshold. Cost per contact, burden of a false alert and cost of missing a dropout require stakeholder input; monetary benefits are not estimated. Independent outcomes, larger effective event counts, follow-up tracing and a defined support evaluation remain necessary. The authenticated Azure evaluation app serves the frozen model; Docker verification is a separate local path. Shared workspace access supports research review, not multi-school production use. The reproducible walkthrough maps each technical criterion to code, tests and aggregate results.'])
     (out/'selected_model_audit.tex').write_text('\n\n'.join(lines)+'\n')
 
 
